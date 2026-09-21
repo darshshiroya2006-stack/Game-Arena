@@ -65,6 +65,22 @@
       "color": "from-sky-500 to-blue-600"
     },
     {
+      "id": "smash-karts",
+      "title": "Smash Karts",
+      "category": "Racing",
+      "thumbnail": "/thumbnails/smash-karts.png",
+      "embedUrl": "https://smashkarts.io/",
+      "isFeatured": true,
+      "span": "2x1",
+      "badge": "MULTIPLAYER",
+      "rating": 4.9,
+      "playsCount": 8750000,
+      "likesCount": 54100,
+      "description": "The original Smash Karts 3D! Drive your battle kart, pick up mystery boxes, and blast opponents with rockets, machine guns, and mines.",
+      "instructions": "WASD or Arrow keys to drive. Spacebar to fire weapons. Drift around corners for speed boosts!",
+      "color": "from-red-500 to-amber-600"
+    },
+    {
       "id": "moto-x3m",
       "title": "Moto X3M",
       "category": "Racing",
@@ -191,6 +207,22 @@
       "description": "The original viral 2048 Suika Watermelon game! Drop and merge matching fruits with physics to create the giant smiling watermelon.",
       "instructions": "Click or tap to drop fruit. Merge identical fruits to evolve them to higher tiers.",
       "color": "from-emerald-400 to-rose-500"
+    },
+    {
+      "id": "block-blast",
+      "title": "Block Blast Puzzle",
+      "category": "Puzzle",
+      "thumbnail": "/thumbnails/block-blast.png",
+      "embedUrl": "https://block-blasts-online.github.io/games/block/index.html",
+      "isFeatured": true,
+      "span": "2x1",
+      "badge": "ADDICTIVE",
+      "rating": 4.9,
+      "playsCount": 7890000,
+      "likesCount": 49200,
+      "description": "The original Block Blast Puzzle! Drag and drop colorful block shapes onto the 8x8 grid to clear rows and columns and score massive combos.",
+      "instructions": "Drag and place blocks onto the grid. Fill horizontal or vertical lines to clear them. Plan ahead to keep space open!",
+      "color": "from-amber-400 to-orange-500"
     },
     {
       "id": "drift-boss",
@@ -449,6 +481,20 @@
       "gameId": "temple-run-2",
       "playerName": "IdolRunner",
       "score": 985200,
+      "date": "2026-09-21"
+    },
+    {
+      "id": "8",
+      "gameId": "smash-karts",
+      "playerName": "RocketKart",
+      "score": 38,
+      "date": "2026-09-21"
+    },
+    {
+      "id": "9",
+      "gameId": "block-blast",
+      "playerName": "ComboKing",
+      "score": 18450,
       "date": "2026-09-21"
     }
   ]
