@@ -17,6 +17,22 @@
       "color": "from-sky-500 to-amber-500"
     },
     {
+      "id": "temple-run-2",
+      "title": "Temple Run 2",
+      "category": "Action",
+      "thumbnail": "/thumbnails/temple-run-2.png",
+      "embedUrl": "https://NotAn127.github.io/TempleRun2/4399swf/upload_swf/ftp35/gamehwq/20210119/11/index.html",
+      "isFeatured": true,
+      "span": "2x2",
+      "badge": "LEGEND",
+      "rating": 4.9,
+      "playsCount": 9412000,
+      "likesCount": 58300,
+      "description": "The original Temple Run 2 by Imangi Studios! Navigate perilous cliffs, zip lines, mines, and forests as you escape with the cursed idol.",
+      "instructions": "Arrow keys or WASD to turn, jump, slide, and tilt your character. Spacebar to activate power-ups!",
+      "color": "from-amber-600 to-emerald-700"
+    },
+    {
       "id": "hill-climb-racing",
       "title": "Hill Climb Racing",
       "category": "Racing",
@@ -420,6 +436,20 @@
       "playerName": "CyberNinja",
       "score": 32840,
       "date": "2026-09-20"
+    },
+    {
+      "id": "6",
+      "gameId": "temple-run-2",
+      "playerName": "GuyDangerous",
+      "score": 1420500,
+      "date": "2026-09-21"
+    },
+    {
+      "id": "7",
+      "gameId": "temple-run-2",
+      "playerName": "IdolRunner",
+      "score": 985200,
+      "date": "2026-09-21"
     }
   ]
 }
