@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { Gamepad2, Heart, Sparkles } from "lucide-react";
 import { CATEGORIES } from "@/data/games";
 
@@ -55,37 +56,37 @@ export default function Footer({ onSelectCategory }) {
           {/* About & Legal */}
           <div>
             <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-3">
-              Platform
+              Platform & Legal
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm font-medium">
               <li>
-                <span className="hover:text-teal-600 cursor-pointer">
-                  About Game Arena
-                </span>
+                <Link href="/about" className="hover:text-teal-600 transition-colors">
+                  About Us
+                </Link>
               </li>
               <li>
-                <span className="hover:text-teal-600 cursor-pointer">
-                  Game Developers
-                </span>
+                <Link href="/contact" className="hover:text-teal-600 transition-colors">
+                  Contact Us
+                </Link>
               </li>
               <li>
-                <span className="hover:text-teal-600 cursor-pointer">
+                <Link href="/privacy" className="hover:text-teal-600 transition-colors">
                   Privacy Policy
-                </span>
+                </Link>
               </li>
               <li>
-                <span className="hover:text-teal-600 cursor-pointer">
+                <Link href="/terms" className="hover:text-teal-600 transition-colors">
                   Terms of Service
-                </span>
+                </Link>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3 text-center sm:text-left">
-          <p>© {new Date().getFullYear()} Game Arena. All games are property of their respective creators.</p>
-          <p className="flex items-center gap-1">
-            Crafted with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" /> for gamers worldwide.
+          <p>© {new Date().getFullYear()} Game Arena. All rights reserved by Dvs solution.</p>
+          <p className="flex items-center gap-1 justify-center sm:justify-start">
+            Crafted with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" /> by Dvs solution for gamers worldwide.
           </p>
         </div>
       </div>
