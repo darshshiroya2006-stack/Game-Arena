@@ -21,6 +21,12 @@ export default function RootLayout({ children }) {
     <html lang="en" className="h-full">
       <head>
         <meta name="monetag" content="1ac3849120e2621f3f1b8e1ec1cf19da" />
+        <script
+          src="https://quge5.com/88/tag.min.js"
+          data-zone="283786"
+          async
+          data-cfasync="false"
+        ></script>
       </head>
       <body className="min-h-full flex flex-col antialiased selection:bg-teal-500 selection:text-white">
         {children}
