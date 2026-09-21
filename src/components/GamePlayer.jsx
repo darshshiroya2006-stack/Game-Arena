@@ -15,6 +15,7 @@ import {
   Check,
   Trophy,
   Send,
+  Smartphone,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 
@@ -33,6 +34,40 @@ export default function GamePlayer({
   const [isLoading, setIsLoading] = useState(true);
   const [likeCount, setLikeCount] = useState(game?.likesCount || 1280);
   const [playsCount, setPlaysCount] = useState(game?.playsCount || 0);
+
+  // Landscape & Rotation detection
+  const isLandscapeGame =
+    game?.orientation === "landscape" ||
+    game?.category === "Racing" ||
+    [
+      "hill-climb-racing",
+      "drive-mad",
+      "moto-x3m",
+      "mr-racer",
+      "drift-boss",
+      "level-devil",
+      "retro-bowl",
+      "pool-club",
+      "slither-io",
+      "geometry-dash",
+      "stickman-hook",
+    ].includes(game?.id);
+
+  const [isDeviceLandscape, setIsDeviceLandscape] = useState(false);
+  const [forceRotate, setForceRotate] = useState(false);
+
+  useEffect(() => {
+    const checkOrientation = () => {
+      setIsDeviceLandscape(window.innerWidth > window.innerHeight);
+    };
+    checkOrientation();
+    window.addEventListener("resize", checkOrientation);
+    window.addEventListener("orientationchange", checkOrientation);
+    return () => {
+      window.removeEventListener("resize", checkOrientation);
+      window.removeEventListener("orientationchange", checkOrientation);
+    };
+  }, []);
 
   // Leaderboard state
   const [leaderboard, setLeaderboard] = useState([]);
@@ -99,6 +134,11 @@ export default function GamePlayer({
       try {
         await containerRef.current.requestFullscreen();
         setIsFullscreen(true);
+        if (isLandscapeGame && screen.orientation && screen.orientation.lock) {
+          try {
+            await screen.orientation.lock("landscape");
+          } catch (e) {}
+        }
       } catch (err) {
         console.error("Fullscreen error:", err);
       }
@@ -106,8 +146,27 @@ export default function GamePlayer({
       if (document.exitFullscreen) {
         await document.exitFullscreen();
         setIsFullscreen(false);
+        if (screen.orientation && screen.orientation.unlock) {
+          try {
+            screen.orientation.unlock();
+          } catch (e) {}
+        }
       }
     }
+  };
+
+  const toggleRotate = async () => {
+    if (screen.orientation && screen.orientation.lock) {
+      try {
+        if (!document.fullscreenElement && containerRef.current) {
+          await containerRef.current.requestFullscreen();
+          setIsFullscreen(true);
+        }
+        await screen.orientation.lock("landscape");
+        return;
+      } catch (e) {}
+    }
+    setForceRotate((prev) => !prev);
   };
 
   const handleLike = (e) => {
@@ -206,11 +265,19 @@ export default function GamePlayer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 md:p-6 bg-black/90 backdrop-blur-xl animate-in fade-in duration-200 overflow-y-auto"
-      onClick={onClose}
+      className={
+        forceRotate
+          ? "fixed inset-0 z-50 bg-black flex flex-col items-center justify-center w-[100vh] h-[100vw] -translate-x-1/2 -translate-y-1/2 left-1/2 top-1/2 rotate-90 overflow-hidden"
+          : "fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 md:p-6 bg-black/90 backdrop-blur-xl animate-in fade-in duration-200 overflow-y-auto"
+      }
+      onClick={forceRotate ? undefined : onClose}
     >
       <div
-        className="relative w-full h-full sm:h-auto sm:max-w-5xl my-auto bg-slate-900 border-0 sm:border border-white/10 rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[100dvh] sm:max-h-[95vh]"
+        className={`relative w-full ${
+          forceRotate
+            ? "h-full bg-slate-900 border-0 flex flex-col"
+            : "h-full sm:h-auto sm:max-w-5xl my-auto bg-slate-900 border-0 sm:border border-white/10 rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[100dvh] sm:max-h-[95vh]"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header Bar inside Modal */}
@@ -237,6 +304,20 @@ export default function GamePlayer({
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2">
+            {/* Quick Rotate to Landscape Button on Mobile */}
+            <button
+              onClick={toggleRotate}
+              className={`p-1.5 sm:p-2 rounded-xl transition-all sm:hidden ${
+                forceRotate
+                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/25"
+                  : "bg-slate-800 text-slate-300 hover:text-white"
+              }`}
+              title="Rotate Screen (આડી સ્ક્રીન)"
+              aria-label="Rotate Screen"
+            >
+              <Smartphone className={`w-4 h-4 transition-transform ${forceRotate ? "rotate-0" : "rotate-90 text-teal-400"}`} />
+            </button>
+
             {/* Quick Fullscreen button on header */}
             <button
               onClick={toggleFullscreen}
@@ -263,10 +344,31 @@ export default function GamePlayer({
           </div>
         </div>
 
-        {/* Responsive Game IFrame Viewport (Fills mobile viewport smoothly) */}
+        {/* Landscape Game Mobile Rotation Suggestion */}
+        {isLandscapeGame && !isDeviceLandscape && !forceRotate && (
+          <div className="flex sm:hidden items-center justify-between px-3 py-1.5 bg-gradient-to-r from-teal-500/20 via-cyan-500/20 to-teal-500/20 border-b border-teal-500/30 text-teal-300 text-xs shrink-0">
+            <span className="flex items-center gap-1.5 font-bold">
+              <Smartphone className="w-3.5 h-3.5 rotate-90 text-teal-400 animate-pulse" />
+              <span>આડી સ્ક્રીન (Landscape) માં રમો</span>
+            </span>
+            <button
+              onClick={toggleRotate}
+              className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-500 text-white font-black text-[11px] shadow-sm active:scale-95 transition-all"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Rotate 90°</span>
+            </button>
+          </div>
+        )}
+
+        {/* Responsive Game IFrame Viewport */}
         <div
           ref={containerRef}
-          className="relative w-full bg-black flex-1 min-h-[50vh] sm:min-h-0 sm:aspect-[16/9] sm:max-h-[64vh] overflow-hidden flex items-center justify-center group"
+          className={`relative w-full bg-black flex-1 overflow-hidden flex items-center justify-center group ${
+            forceRotate
+              ? "h-full min-h-0"
+              : "min-h-[50vh] landscape:min-h-[70vh] sm:min-h-0 sm:aspect-[16/9] sm:max-h-[64vh]"
+          }`}
         >
           {isLoading && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-950 text-slate-300 gap-3">
