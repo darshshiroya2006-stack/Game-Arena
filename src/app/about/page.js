@@ -1,4 +1,4 @@
-import Link from "next/link";
+  import Link from "next/link";
 import { Gamepad2, ArrowLeft, ShieldCheck, Zap, Users, Trophy, Sparkles, Mail, Globe, Heart } from "lucide-react";
 
 export const metadata = {

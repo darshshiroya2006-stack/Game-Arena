@@ -27,9 +27,54 @@ export default function RootLayout({ children }) {
           async
           data-cfasync="false"
         ></script>
+        {/* Google Analytics for Firebase */}
+        <script
+          async
+          src="https://www.googletagmanager.com/gtag/js?id=G-FS29LQDK6Y"
+        ></script>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'G-FS29LQDK6Y');
+            `,
+          }}
+        ></script>
       </head>
       <body className="min-h-full flex flex-col antialiased selection:bg-teal-500 selection:text-white">
         {children}
+
+        {/* Firebase SDK Module */}
+        <script
+          type="module"
+          dangerouslySetInnerHTML={{
+            __html: `
+              import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+              import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-analytics.js";
+
+              const firebaseConfig = {
+                apiKey: "AIzaSyAPMsrw0xj06Jzd9TR5-qUW3XJolKfOgrk",
+                authDomain: "game-arena-ed9e1.firebaseapp.com",
+                projectId: "game-arena-ed9e1",
+                storageBucket: "game-arena-ed9e1.firebasestorage.app",
+                messagingSenderId: "843337496204",
+                appId: "1:843337496204:web:dac878156afd5aafbeada9",
+                measurementId: "G-FS29LQDK6Y"
+              };
+
+              const app = initializeApp(firebaseConfig);
+              if (typeof window !== "undefined") {
+                try {
+                  const analytics = getAnalytics(app);
+                } catch (err) {
+                  console.warn("Firebase Analytics error:", err);
+                }
+              }
+            `,
+          }}
+        ></script>
       </body>
     </html>
   );
