@@ -312,7 +312,7 @@ export default function GamePlayer({
                   ? "bg-teal-500 text-white shadow-md shadow-teal-500/25"
                   : "bg-slate-800 text-slate-300 hover:text-white"
               }`}
-              title="Rotate Screen (આડી સ્ક્રીન)"
+              title="Rotate to Landscape"
               aria-label="Rotate Screen"
             >
               <Smartphone className={`w-4 h-4 transition-transform ${forceRotate ? "rotate-0" : "rotate-90 text-teal-400"}`} />
@@ -349,7 +349,7 @@ export default function GamePlayer({
           <div className="flex sm:hidden items-center justify-between px-3 py-1.5 bg-gradient-to-r from-teal-500/20 via-cyan-500/20 to-teal-500/20 border-b border-teal-500/30 text-teal-300 text-xs shrink-0">
             <span className="flex items-center gap-1.5 font-bold">
               <Smartphone className="w-3.5 h-3.5 rotate-90 text-teal-400 animate-pulse" />
-              <span>આડી સ્ક્રીન (Landscape) માં રમો</span>
+              <span>Play in Landscape Mode</span>
             </span>
             <button
               onClick={toggleRotate}
