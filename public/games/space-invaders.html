@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"><title>Galaxy Invaders</title>
+  <style>
+    body{margin:0;background:#050515;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:#a855f7;user-select:none;}
+    #c{border:2px solid #7c3aed;border-radius:16px;box-shadow:0 0 30px rgba(168,85,247,0.3);background:#090920;}
+    #s{margin-top:12px;font-size:18px;font-weight:bold;letter-spacing:2px;}
+  </style>
+</head>
+<body>
+  <canvas id="c" width="480" height="520"></canvas>
+  <div id="s">SCORE: <span id="score">0</span></div>
+  <script>
+    const c=document.getElementById('c'),x=c.getContext('2d'),sEl=document.getElementById('score');
+    let p={x:220,y:480,w:36,h:16},bullets=[],aliens=[],score=0,dir=1,sp=1;
+    for(let r=0;r<4;r++){for(let cl=0;cl<7;cl++){aliens.push({x:50+cl*52,y:40+r*36,w:32,h:20,live:true});}}
+    window.addEventListener('keydown',e=>{
+      if(e.key==='ArrowLeft'||e.key==='a')p.x=Math.max(10,p.x-20);
+      if(e.key==='ArrowRight'||e.key==='d')p.x=Math.min(434,p.x+20);
+      if(e.code==='Space')bullets.push({x:p.x+16,y:p.y,vy:-8});
+    });
+    c.addEventListener('pointerdown',e=>{
+      const rect=c.getBoundingClientRect();p.x=Math.min(434,Math.max(10,e.clientX-rect.left-18));
+      bullets.push({x:p.x+16,y:p.y,vy:-8});
+    });
+    function loop(){
+      x.fillStyle='#090920';x.fillRect(0,0,480,520);
+      // ship
+      x.fillStyle='#06b6d4';x.fillRect(p.x,p.y,p.w,p.h);
+      x.fillRect(p.x+14,p.y-8,8,8);
+      // bullets
+      x.fillStyle='#38bdf8';
+      for(let i=bullets.length-1;i>=0;i--){
+        let b=bullets[i];b.y+=b.vy;x.fillRect(b.x-2,b.y,4,12);
+        aliens.forEach(a=>{
+          if(a.live&&b.x>a.x&&b.x<a.x+a.w&&b.y>a.y&&b.y<a.y+a.h){
+            a.live=false;bullets.splice(i,1);score+=20;sEl.textContent=score;
+          }
+        });
+        if(b&&b.y<0)bullets.splice(i,1);
+      }
+      // aliens
+      let edge=false;
+      aliens.forEach(a=>{
+        if(a.live){
+          x.fillStyle='#c084fc';x.fillRect(a.x,a.y,a.w,a.h);
+          x.fillStyle='#fff';x.fillRect(a.x+6,a.y+6,5,5);x.fillRect(a.x+20,a.y+6,5,5);
+          a.x+=dir*sp;
+          if(a.x>440||a.x<10)edge=true;
+        }
+      });
+      if(edge){dir*=-1;aliens.forEach(a=>{a.y+=12;});}
+      if(!aliens.some(a=>a.live)){
+        alert('VICTORY! You saved the galaxy!');location.reload();return;
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>

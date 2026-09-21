@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=none">
+  <title>Hill Climb Racing</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+    #game-container {
+      position: relative;
+      width: 100%;
+      max-width: 800px;
+      height: 480px;
+      border: 2px solid rgba(239, 68, 68, 0.4);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(239, 68, 68, 0.25);
+      background: linear-gradient(to bottom, #38bdf8 0%, #bae6fd 60%, #86efac 100%);
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    #hud {
+      position: absolute;
+      top: 15px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+      pointer-events: none;
+    }
+    .hud-box {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.15);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #fuel-bar-container {
+      width: 100px;
+      height: 12px;
+      background: #334155;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    #fuel-bar {
+      width: 100%;
+      height: 100%;
+      background: #ef4444;
+      transition: width 0.1s linear;
+    }
+    /* Controls for Touch / Mobile */
+    #touch-controls {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .pedal {
+      pointer-events: auto;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.8);
+      border: 3px solid rgba(255,255,255,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      cursor: pointer;
+    }
+    .pedal:active { transform: scale(0.92); }
+    #pedal-brake { color: #ef4444; border-color: #ef4444; }
+    #pedal-gas { color: #10b981; border-color: #10b981; }
+    #overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .btn {
+      padding: 12px 28px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #fff;
+      font-weight: 900;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4);
+      transition: transform 0.1s;
+    }
+    .btn:hover { transform: scale(1.05); }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="canvas" width="800" height="480"></canvas>
+    
+    <div id="hud">
+      <div class="hud-box">
+        <span>🪙 COINS:</span>
+        <span id="coins" style="color:#facc15;">0</span>
+      </div>
+      <div class="hud-box">
+        <span>DISTANCE:</span>
+        <span id="distance" style="color:#38bdf8;">0m</span>
+      </div>
+      <div class="hud-box">
+        <span>FUEL:</span>
+        <div id="fuel-bar-container"><div id="fuel-bar"></div></div>
+      </div>
+    </div>
+
+    <div id="touch-controls">
+      <div id="pedal-brake" class="pedal">BRAKE</div>
+      <div id="pedal-gas" class="pedal">GAS</div>
+    </div>
+
+    <div id="overlay">
+      <h1 id="over-title" style="font-size:36px; color:#ef4444; font-weight:900;">GAME OVER</h1>
+      <p id="over-desc" style="color:#94a3b8; font-size:16px;">Driver Neck Snapped!</p>
+      <button id="restart-btn" class="btn">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const coinsEl = document.getElementById('coins');
+    const distEl = document.getElementById('distance');
+    const fuelEl = document.getElementById('fuel-bar');
+    const overlay = document.getElementById('overlay');
+    const overTitle = document.getElementById('over-title');
+    const overDesc = document.getElementById('over-desc');
+    const restartBtn = document.getElementById('restart-btn');
+
+    // Keys state
+    const keys = { gas: false, brake: false };
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.gas = true;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.brake = true;
+    });
+    window.addEventListener('keyup', e => {
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.gas = false;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.brake = false;
+    });
+
+    // Touch pedals
+    const pBrake = document.getElementById('pedal-brake');
+    const pGas = document.getElementById('pedal-gas');
+    pBrake.addEventListener('pointerdown', () => keys.brake = true);
+    pBrake.addEventListener('pointerup', () => keys.brake = false);
+    pBrake.addEventListener('pointercancel', () => keys.brake = false);
+    pGas.addEventListener('pointerdown', () => keys.gas = true);
+    pGas.addEventListener('pointerup', () => keys.gas = false);
+    pGas.addEventListener('pointercancel', () => keys.gas = false);
+
+    // Terrain Generator Function
+    function getTerrainY(x) {
+      return 350 + Math.sin(x * 0.003) * 60 + Math.sin(x * 0.008) * 35 + Math.sin(x * 0.02) * 15;
+    }
+
+    // Game state
+    let gameActive = true;
+    let coins = 0;
+    let distance = 0;
+    let fuel = 100;
+
+    // Car Physics Object
+    let car = {
+      x: 100,
+      y: 200,
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      va: 0,
+      radius: 18,
+      wheelBase: 38
+    };
+
+    // Coins & Fuel cans along the path
+    let pickups = [];
+    for (let x = 300; x < 20000; x += 180 + Math.random() * 120) {
+      pickups.push({
+        x: x,
+        y: getTerrainY(x) - 40,
+        type: Math.random() < 0.25 ? 'fuel' : 'coin',
+        taken: false
+      });
+    }
+
+    restartBtn.addEventListener('click', () => {
+      car = { x: 100, y: 200, vx: 0, vy: 0, angle: 0, va: 0, radius: 18, wheelBase: 38 };
+      coins = 0;
+      distance = 0;
+      fuel = 100;
+      gameActive = true;
+      overlay.style.display = 'none';
+      pickups.forEach(p => p.taken = false);
+      requestAnimationFrame(loop);
+    });
+
+    function gameOver(reason) {
+      if (!gameActive) return;
+      gameActive = false;
+      overTitle.textContent = reason === 'fuel' ? 'OUT OF FUEL!' : 'DRIVER DOWN!';
+      overDesc.textContent = 'You traveled ' + Math.floor(distance) + 'm and collected ' + coins + ' coins!';
+      overlay.style.display = 'flex';
+    }
+
+    function loop() {
+      if (!gameActive) return;
+
+      // Fuel consumption
+      if (keys.gas) fuel -= 0.12;
+      else fuel -= 0.02;
+      fuel = Math.max(0, fuel);
+      fuelEl.style.width = fuel + '%';
+
+      if (fuel <= 0 && Math.abs(car.vx) < 0.2) {
+        gameOver('fuel');
+        return;
+      }
+
+      // Physics input
+      if (keys.gas && fuel > 0) {
+        car.vx += Math.cos(car.angle) * 0.45;
+        car.vy += Math.sin(car.angle) * 0.45;
+        car.va += 0.008; // torque tilt
+      }
+      if (keys.brake) {
+        car.vx -= Math.cos(car.angle) * 0.3;
+        car.vy -= Math.sin(car.angle) * 0.3;
+        car.va -= 0.012; // tilt back
+      }
+
+      // Gravity & Drag
+      car.vy += 0.35; // gravity
+      car.vx *= 0.985;
+      car.vy *= 0.985;
+      car.va *= 0.94;
+
+      // Integrate
+      car.x += car.vx;
+      car.y += car.vy;
+      car.angle += car.va;
+
+      // Wheel positions
+      const w1x = car.x - Math.cos(car.angle) * car.wheelBase;
+      const w1y = car.y - Math.sin(car.angle) * car.wheelBase;
+      const w2x = car.x + Math.cos(car.angle) * car.wheelBase;
+      const w2y = car.y + Math.sin(car.angle) * car.wheelBase;
+
+      const t1y = getTerrainY(w1x);
+      const t2y = getTerrainY(w2x);
+
+      // Wheel 1 Ground Collision
+      if (w1y + car.radius > t1y) {
+        car.y -= (w1y + car.radius - t1y) * 0.5;
+        car.vy = -car.vy * 0.2;
+        car.va += (Math.atan2(t2y - t1y, w2x - w1x) - car.angle) * 0.08;
+      }
+
+      // Wheel 2 Ground Collision
+      if (w2y + car.radius > t2y) {
+        car.y -= (w2y + car.radius - t2y) * 0.5;
+        car.vy = -car.vy * 0.2;
+        car.va += (Math.atan2(t2y - t1y, w2x - w1x) - car.angle) * 0.08;
+      }
+
+      // Check neck/roof crash (upside down)
+      const headY = car.y - Math.sin(car.angle + Math.PI/2) * 30;
+      const headTerrainY = getTerrainY(car.x);
+      if (headY > headTerrainY && Math.abs(car.vx) > 1.5) {
+        gameOver('crash');
+        return;
+      }
+
+      // Distance update
+      distance = Math.max(distance, (car.x - 100) / 10);
+      distEl.textContent = Math.floor(distance) + 'm';
+      coinsEl.textContent = coins;
+
+      // Pickups collision
+      pickups.forEach(p => {
+        if (!p.taken && Math.hypot(car.x - p.x, car.y - p.y) < 45) {
+          p.taken = true;
+          if (p.type === 'coin') coins += 50;
+          else if (p.type === 'fuel') fuel = Math.min(100, fuel + 45);
+        }
+      });
+
+      // RENDER
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Camera offset
+      ctx.save();
+      ctx.translate(-car.x + 250, -car.y + 280);
+
+      // Draw Terrain
+      ctx.beginPath();
+      ctx.moveTo(car.x - 400, 600);
+      for (let tx = car.x - 400; tx <= car.x + 800; tx += 20) {
+        ctx.lineTo(tx, getTerrainY(tx));
+      }
+      ctx.lineTo(car.x + 800, 800);
+      ctx.lineTo(car.x - 400, 800);
+      ctx.closePath();
+
+      // Hill Gradient
+      const hillGrad = ctx.createLinearGradient(0, 200, 0, 600);
+      hillGrad.addColorStop(0, '#15803d');
+      hillGrad.addColorStop(0.1, '#166534');
+      hillGrad.addColorStop(1, '#78350f');
+      ctx.fillStyle = hillGrad;
+      ctx.fill();
+
+      // Terrain Grass Edge
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      // Draw Pickups
+      pickups.forEach(p => {
+        if (!p.taken && p.x > car.x - 350 && p.x < car.x + 600) {
+          if (p.type === 'coin') {
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#eab308';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = '#713f12';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.fillText('$', p.x - 4, p.y + 4);
+          } else {
+            // Fuel Can
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(p.x - 12, p.y - 14, 24, 28);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 9px sans-serif';
+            ctx.fillText('FUEL', p.x - 10, p.y + 4);
+          }
+        }
+      });
+
+      // Draw Car
+      ctx.save();
+      ctx.translate(car.x, car.y);
+      ctx.rotate(car.angle);
+
+      // Car Body (Red Jeep)
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-car.wheelBase, -24, car.wheelBase * 2, 20);
+      // Windshield
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(0, -38, 22, 16);
+      // Driver Head (Bill)
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.arc(-8, -28, 10, 0, Math.PI * 2);
+      ctx.fill();
+      // Cap
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-18, -38, 20, 6);
+
+      // Wheels
+      function drawWheel(wx, wy) {
+        ctx.save();
+        ctx.translate(wx, wy);
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(0, 0, car.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawWheel(-car.wheelBase, 8);
+      drawWheel(car.wheelBase, 8);
+
+      ctx.restore();
+      ctx.restore();
+
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>

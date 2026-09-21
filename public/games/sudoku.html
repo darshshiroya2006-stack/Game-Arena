@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"><title>Sudoku Zen</title>
+  <style>
+    body{margin:0;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:#38bdf8;user-select:none;}
+    #b{display:grid;grid-template-columns:repeat(9,34px);gap:2px;background:#38bdf8;padding:4px;border-radius:8px;}
+    .c{width:34px;height:34px;background:#1e293b;color:#f8fafc;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16px;cursor:pointer;}
+    .c.fixed{color:#38bdf8;}
+    #n{margin-top:16px;display:flex;gap:6px;}
+    .nb{width:32px;height:32px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;}
+  </style>
+</head>
+<body>
+  <div id="b"></div>
+  <div id="n"></div>
+  <script>
+    const b=document.getElementById('b'),n=document.getElementById('n');
+    let sel=null;
+    const puzzle="530070000600195000098000060800060003400803001700020006060000280000419005000080079";
+    for(let i=0;i<81;i++){
+      const c=document.createElement('div');c.className='c';
+      if(puzzle[i]!=='0'){c.textContent=puzzle[i];c.classList.add('fixed');}
+      else{c.addEventListener('click',()=>{document.querySelectorAll('.c').forEach(e=>e.style.background='#1e293b');c.style.background='#0369a1';sel=c;});}
+      b.appendChild(c);
+    }
+    for(let d=1;d<=9;d++){
+      const btn=document.createElement('button');btn.className='nb';btn.textContent=d;
+      btn.addEventListener('click',()=>{if(sel)sel.textContent=d;});
+      n.appendChild(btn);
+    }
+  </script>
+</body>
+</html>

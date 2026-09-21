@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"><title>Pacman Retro</title>
+  <style>
+    body{margin:0;background:#090d16;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:#facc15;user-select:none;}
+    #c{border:2px solid #eab308;border-radius:16px;box-shadow:0 0 30px rgba(234,179,8,0.2);background:#030712;}
+    #s{margin-top:12px;font-size:18px;font-weight:bold;}
+  </style>
+</head>
+<body>
+  <canvas id="c" width="400" height="400"></canvas>
+  <div id="s">SCORE: <span id="score">0</span></div>
+  <script>
+    const c=document.getElementById('c'),x=c.getContext('2d'),sEl=document.getElementById('score');
+    let p={x:200,y:200,r:14,dx:0,dy:0,ang:0},dots=[],ghosts=[{x:60,y:60,c:'#ef4444'},{x:340,y:60,c:'#06b6d4'}],score=0;
+    for(let r=40;r<=360;r+=40){for(let cl=40;cl<=360;cl+=40){dots.push({x:cl,y:r,eaten:false});}}
+    window.addEventListener('keydown',e=>{
+      if(e.key==='ArrowRight'||e.key==='d'){p.dx=3;p.dy=0;p.ang=0;}
+      if(e.key==='ArrowLeft'||e.key==='a'){p.dx=-3;p.dy=0;p.ang=Math.PI;}
+      if(e.key==='ArrowUp'||e.key==='w'){p.dx=0;p.dy=-3;p.ang=-Math.PI/2;}
+      if(e.key==='ArrowDown'||e.key==='s'){p.dx=0;p.dy=3;p.ang=Math.PI/2;}
+    });
+    c.addEventListener('pointerdown',e=>{
+      const r=c.getBoundingClientRect(),cx=e.clientX-r.left,cy=e.clientY-r.top;
+      if(Math.abs(cx-p.x)>Math.abs(cy-p.y)){p.dx=cx>p.x?3:-3;p.dy=0;p.ang=cx>p.x?0:Math.PI;}
+      else{p.dy=cy>p.y?3:-3;p.dx=0;p.ang=cy>p.y?Math.PI/2:-Math.PI/2;}
+    });
+    function loop(){
+      p.x=Math.max(16,Math.min(384,p.x+p.dx));p.y=Math.max(16,Math.min(384,p.y+p.dy));
+      dots.forEach(d=>{
+        if(!d.eaten&&Math.hypot(p.x-d.x,p.y-d.y)<16){d.eaten=true;score+=10;sEl.textContent=score;}
+      });
+      ghosts.forEach(g=>{
+        g.x+=p.x>g.x?1:-1;g.y+=p.y>g.y?1:-1;
+        if(Math.hypot(p.x-g.x,p.y-g.y)<20){alert('Ghost Caught You! Score: '+score);location.reload();}
+      });
+      x.fillStyle='#030712';x.fillRect(0,0,400,400);
+      // dots
+      x.fillStyle='#fef08a';dots.forEach(d=>{if(!d.eaten){x.beginPath();x.arc(d.x,d.y,4,0,Math.PI*2);x.fill();}});
+      // pacman
+      x.fillStyle='#eab308';x.beginPath();
+      x.arc(p.x,p.y,p.r,p.ang+0.25*Math.PI,p.ang+1.75*Math.PI);x.lineTo(p.x,p.y);x.fill();
+      // ghosts
+      ghosts.forEach(g=>{
+        x.fillStyle=g.c;x.beginPath();x.arc(g.x,g.y,12,0,Math.PI*2);x.fill();
+      });
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>

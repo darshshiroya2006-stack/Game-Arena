@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)" rx="48"/>
+  <g transform="translate(300, 270)">
+    <!-- Hexagon Outer layers -->
+    <polygon points="0,-160 138,-80 138,80 0,160 -138,80 -138,-80" fill="none" stroke="#06b6d4" stroke-width="16"/>
+    <polygon points="0,-115 100,-58 100,58 0,115 -100,58 -100,-58" fill="none" stroke="#ec4899" stroke-width="16"/>
+    <polygon points="0,-70 60,-35 60,35 0,70 -60,35 -60,-35" fill="none" stroke="#eab308" stroke-width="16"/>
+    <polygon points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15" fill="#38bdf8"/>
+  </g>
+  <text x="300" y="520" font-family="system-ui, sans-serif" font-size="40" font-weight="900" fill="#38bdf8" text-anchor="middle" letter-spacing="6">HEXTRIS</text>
+</svg>

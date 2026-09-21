@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"><title>Minesweeper</title>
+  <style>
+    body{margin:0;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:#f8fafc;user-select:none;}
+    #b{display:grid;grid-template-columns:repeat(8,36px);gap:4px;background:#1e293b;padding:8px;border-radius:12px;}
+    .c{width:36px;height:36px;background:#334155;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:bold;cursor:pointer;}
+    .c.rev{background:#090d16;}
+    #s{margin-bottom:12px;font-size:16px;font-weight:bold;}
+  </style>
+</head>
+<body>
+  <div id="s">MINES: 10 | Left-click: Reveal, Right-click: Flag</div>
+  <div id="b"></div>
+  <script>
+    const bEl=document.getElementById('b'),w=8,h=8,mines=10;
+    let grid=[],revealed=0;
+    for(let i=0;i<w*h;i++)grid.push({mine:false,rev:false,flag:false,cnt:0});
+    let mCount=0;
+    while(mCount<mines){
+      let r=Math.floor(Math.random()*w*h);
+      if(!grid[r].mine){grid[r].mine=true;mCount++;}
+    }
+    for(let r=0;r<h;r++){
+      for(let c=0;c<w;c++){
+        if(grid[r*w+c].mine)continue;
+        let cnt=0;
+        for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+          let nr=r+dr,nc=c+dc;
+          if(nr>=0&&nr<h&&nc>=0&&nc<w&&grid[nr*w+nc].mine)cnt++;
+        }
+        grid[r*w+c].cnt=cnt;
+      }
+    }
+    grid.forEach((cell,i)=>{
+      const el=document.createElement('div');el.className='c';
+      el.addEventListener('click',()=>{
+        if(cell.flag||cell.rev)return;
+        if(cell.mine){alert('BOOM! Game Over!');location.reload();return;}
+        cell.rev=true;el.classList.add('rev');
+        if(cell.cnt>0)el.textContent=cell.cnt;
+        revealed++;
+        if(revealed===w*h-mines){alert('Congratulations! You cleared the minefield!');location.reload();}
+      });
+      el.addEventListener('contextmenu',e=>{
+        e.preventDefault();if(cell.rev)return;
+        cell.flag=!cell.flag;el.textContent=cell.flag?'🚩':'';
+      });
+      bEl.appendChild(el);
+    });
+  </script>
+</body>
+</html>

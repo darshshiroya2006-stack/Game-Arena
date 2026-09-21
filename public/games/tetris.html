@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"><title>Neon Tetris</title>
+  <style>
+    body{margin:0;background:#090d16;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:#06b6d4;user-select:none;}
+    #c{border:2px solid #06b6d4;border-radius:12px;background:#0b0f19;box-shadow:0 0 30px rgba(6,182,212,0.2);}
+    #s{margin-top:12px;font-size:18px;font-weight:bold;}
+  </style>
+</head>
+<body>
+  <canvas id="c" width="240" height="400"></canvas>
+  <div id="s">LINES: <span id="lines">0</span></div>
+  <script>
+    const c=document.getElementById('c'),x=c.getContext('2d'),lEl=document.getElementById('lines');
+    const cols=12,rows=20,size=20,grid=Array.from({length:rows},()=>Array(cols).fill(0));
+    const shapes=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]]];
+    const colors=['#06b6d4','#eab308','#a855f7','#f97316','#3b82f6'];
+    let pShape=shapes[0],pCol=colors[0],px=4,py=0,lines=0;
+    function collide(sx,sy,sh){
+      for(let r=0;r<sh.length;r++){
+        for(let cl=0;cl<sh[r].length;cl++){
+          if(sh[r][cl]){
+            let gx=sx+cl,gy=sy+r;
+            if(gx<0||gx>=cols||gy>=rows||(gy>=0&&grid[gy][gx]))return true;
+          }
+        }
+      }
+      return false;
+    }
+    function spawn(){
+      const idx=Math.floor(Math.random()*shapes.length);
+      pShape=shapes[idx];pCol=colors[idx];px=4;py=0;
+      if(collide(px,py,pShape)){alert('Game Over! Lines: '+lines);location.reload();}
+    }
+    function lock(){
+      for(let r=0;r<pShape.length;r++){
+        for(let cl=0;cl<pShape[r].length;cl++){
+          if(pShape[r][cl]&&py+r>=0)grid[py+r][px+cl]=pCol;
+        }
+      }
+      for(let r=rows-1;r>=0;r--){
+        if(grid[r].every(v=>v!==0)){
+          grid.splice(r,1);grid.unshift(Array(cols).fill(0));lines++;lEl.textContent=lines;r++;
+        }
+      }
+      spawn();
+    }
+    window.addEventListener('keydown',e=>{
+      if(e.key==='ArrowLeft'&&!collide(px-1,py,pShape))px--;
+      if(e.key==='ArrowRight'&&!collide(px+1,py,pShape))px++;
+      if(e.key==='ArrowDown'&&!collide(px,py+1,pShape))py++;
+      if(e.key==='ArrowUp'){
+        const rotated=pShape[0].map((_,i)=>pShape.map(row=>row[i]).reverse());
+        if(!collide(px,py,rotated))pShape=rotated;
+      }
+    });
+    setInterval(()=>{if(!collide(px,py+1,pShape)){py++;}else{lock();}},450);
+    function draw(){
+      x.fillStyle='#0b0f19';x.fillRect(0,0,240,400);
+      for(let r=0;r<rows;r++){
+        for(let cl=0;cl<cols;cl++){
+          if(grid[r][cl]){x.fillStyle=grid[r][cl];x.fillRect(cl*size,r*size,size-1,size-1);}
+        }
+      }
+      x.fillStyle=pCol;
+      for(let r=0;r<pShape.length;r++){
+        for(let cl=0;cl<pShape[r].length;cl++){
+          if(pShape[r][cl])x.fillRect((px+cl)*size,(py+r)*size,size-1,size-1);
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+</body>
+</html>

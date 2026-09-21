@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"><title>Cyber Racer</title>
+  <style>
+    body{margin:0;background:#090d16;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:#ef4444;user-select:none;}
+    #c{border:2px solid #ef4444;border-radius:16px;box-shadow:0 0 30px rgba(239,68,68,0.3);background:#1e293b;}
+    #s{margin-top:12px;font-size:18px;font-weight:bold;}
+  </style>
+</head>
+<body>
+  <canvas id="c" width="360" height="500"></canvas>
+  <div id="s">DISTANCE: <span id="score">0</span>m</div>
+  <script>
+    const c=document.getElementById('c'),x=c.getContext('2d'),sEl=document.getElementById('score');
+    let car={x:155,y:400,w:45,h:75},obs=[],score=0,speed=6;
+    window.addEventListener('keydown',e=>{
+      if((e.key==='ArrowLeft'||e.key==='a')&&car.x>40)car.x-=40;
+      if((e.key==='ArrowRight'||e.key==='d')&&car.x<270)car.x+=40;
+    });
+    c.addEventListener('pointerdown',e=>{
+      const r=c.getBoundingClientRect();if(e.clientX-r.left<180&&car.x>40)car.x-=40;else if(car.x<270)car.x+=40;
+    });
+    function loop(){
+      score++;sEl.textContent=score;
+      if(score%200===0)speed+=0.5;
+      if(Math.random()<0.04){
+        obs.push({x:45+Math.floor(Math.random()*4)*65,y:-80,w:42,h:70,c:Math.random()>0.5?'#0284c7':'#eab308'});
+      }
+      x.fillStyle='#1e293b';x.fillRect(0,0,360,500);
+      // road lanes
+      x.strokeStyle='#cbd5e1';x.setLineDash([20,20]);
+      x.beginPath();x.moveTo(120,0);x.lineTo(120,500);x.moveTo(240,0);x.lineTo(240,500);x.stroke();
+      // player car
+      x.fillStyle='#ef4444';x.fillRect(car.x,car.y,car.w,car.h);
+      x.fillStyle='#090d16';x.fillRect(car.x+6,car.y+15,car.w-12,20);
+      // obstacles
+      for(let i=obs.length-1;i>=0;i--){
+        let o=obs[i];o.y+=speed;
+        x.fillStyle=o.c;x.fillRect(o.x,o.y,o.w,o.h);
+        if(car.x<o.x+o.w&&car.x+car.w>o.x&&car.y<o.y+o.h&&car.y+car.h>o.y){
+          alert('CRASH! Distance: '+score+'m');location.reload();return;
+        }
+        if(o.y>500)obs.splice(i,1);
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>

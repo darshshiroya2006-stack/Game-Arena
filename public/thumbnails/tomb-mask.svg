@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <rect width="600" height="600" fill="#eab308" rx="48"/>
+  <rect x="60" y="60" width="480" height="480" fill="#090d16" rx="36"/>
+  <!-- Yellow Pixel Mask Character -->
+  <g fill="#eab308" transform="translate(190, 160) scale(1.4)">
+    <rect x="30" y="0" width="90" height="150" rx="10"/>
+    <!-- Big Eye Holes -->
+    <rect x="40" y="30" width="30" height="50" rx="6" fill="#090d16"/>
+    <rect x="80" y="30" width="30" height="50" rx="6" fill="#090d16"/>
+    <rect x="50" y="45" width="12" height="20" rx="4" fill="#eab308"/>
+    <rect x="88" y="45" width="12" height="20" rx="4" fill="#eab308"/>
+    <!-- Mouth -->
+    <rect x="55" y="105" width="40" height="15" rx="4" fill="#090d16"/>
+  </g>
+  <text x="300" y="530" font-family="system-ui, sans-serif" font-size="30" font-weight="900" fill="#eab308" text-anchor="middle" letter-spacing="3">TOMB OF THE MASK</text>
+</svg>

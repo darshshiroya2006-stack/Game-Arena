@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"><title>Speed Typer</title>
+  <style>
+    body{margin:0;background:#090d16;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:monospace;color:#10b981;user-select:none;}
+    #w{font-size:42px;font-weight:bold;margin-bottom:20px;letter-spacing:4px;}
+    #i{padding:10px 20px;font-size:24px;border:2px solid #10b981;border-radius:12px;background:#0f172a;color:#fff;outline:none;text-align:center;}
+    #s{margin-top:20px;font-size:18px;}
+  </style>
+</head>
+<body>
+  <div id="w">READY</div>
+  <input id="i" placeholder="Type here..." autofocus />
+  <div id="s">WORDS TYPED: <span id="score">0</span></div>
+  <script>
+    const wEl=document.getElementById('w'),iEl=document.getElementById('i'),sEl=document.getElementById('score');
+    const words=['poki','arcade','gamepad','winner','action','puzzle','canvas','hyper','cyber','laser','turbo','matrix','strike','dragon','speed'];
+    let score=0;
+    function next(){wEl.textContent=words[Math.floor(Math.random()*words.length)];iEl.value='';}
+    iEl.addEventListener('input',()=>{
+      if(iEl.value.trim().toLowerCase()===wEl.textContent.toLowerCase()){
+        score++;sEl.textContent=score;next();
+      }
+    });
+    next();
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"><title>Asteroids Blast</title>
+  <style>
+    body{margin:0;background:#050510;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:#38bdf8;user-select:none;}
+    #c{border:2px solid #38bdf8;border-radius:16px;box-shadow:0 0 30px rgba(56,189,248,0.2);background:#050510;}
+    #s{margin-top:12px;font-size:18px;font-weight:bold;}
+  </style>
+</head>
+<body>
+  <canvas id="c" width="450" height="450"></canvas>
+  <div id="s">ROCKS DESTROYED: <span id="score">0</span></div>
+  <script>
+    const c=document.getElementById('c'),x=c.getContext('2d'),sEl=document.getElementById('score');
+    let ship={x:225,y:225,r:12,a:0,vx:0,vy:0},bullets=[],rocks=[],score=0;
+    for(let i=0;i<5;i++){rocks.push({x:Math.random()*450,y:Math.random()*450,r:24+Math.random()*12,vx:(Math.random()-0.5)*2,vy:(Math.random()-0.5)*2});}
+    window.addEventListener('keydown',e=>{
+      if(e.key==='ArrowLeft'||e.key==='a')ship.a-=0.15;
+      if(e.key==='ArrowRight'||e.key==='d')ship.a+=0.15;
+      if(e.key==='ArrowUp'||e.key==='w'){ship.vx+=Math.cos(ship.a)*0.6;ship.vy+=Math.sin(ship.a)*0.6;}
+      if(e.code==='Space')bullets.push({x:ship.x,y:ship.y,vx:Math.cos(ship.a)*8,vy:Math.sin(ship.a)*8});
+    });
+    c.addEventListener('pointerdown',()=>{bullets.push({x:ship.x,y:ship.y,vx:Math.cos(ship.a)*8,vy:Math.sin(ship.a)*8});});
+    function loop(){
+      ship.x=(ship.x+ship.vx+450)%450;ship.y=(ship.y+ship.vy+450)%450;
+      ship.vx*=0.98;ship.vy*=0.98;
+      x.fillStyle='#050510';x.fillRect(0,0,450,450);
+      // ship
+      x.strokeStyle='#38bdf8';x.lineWidth=2;x.beginPath();
+      x.moveTo(ship.x+Math.cos(ship.a)*15,ship.y+Math.sin(ship.a)*15);
+      x.lineTo(ship.x+Math.cos(ship.a+2.5)*12,ship.y+Math.sin(ship.a+2.5)*12);
+      x.lineTo(ship.x+Math.cos(ship.a-2.5)*12,ship.y+Math.sin(ship.a-2.5)*12);
+      x.closePath();x.stroke();
+      // bullets
+      x.fillStyle='#fff';
+      for(let i=bullets.length-1;i>=0;i--){
+        let b=bullets[i];b.x+=b.vx;b.y+=b.vy;x.fillRect(b.x-2,b.y-2,4,4);
+        rocks.forEach((rk,ri)=>{
+          if(Math.hypot(b.x-rk.x,b.y-rk.y)<rk.r){
+            rocks.splice(ri,1);bullets.splice(i,1);score++;sEl.textContent=score;
+            if(rocks.length<3)rocks.push({x:Math.random()*450,y:Math.random()*450,r:25,vx:(Math.random()-0.5)*2,vy:(Math.random()-0.5)*2});
+          }
+        });
+      }
+      // rocks
+      x.strokeStyle='#94a3b8';
+      rocks.forEach(rk=>{
+        rk.x=(rk.x+rk.vx+450)%450;rk.y=(rk.y+rk.vy+450)%450;
+        x.beginPath();x.arc(rk.x,rk.y,rk.r,0,Math.PI*2);x.stroke();
+      });
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>

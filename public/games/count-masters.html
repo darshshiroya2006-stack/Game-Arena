@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Count Masters - Crowd Runner 3D</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body { background: #111827; color: white; font-family: 'Segoe UI', system-ui, sans-serif; overflow: hidden; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #canvas { background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 50%, #1d4ed8 100%); width: 100%; height: 100%; max-width: 500px; max-height: 850px; display: block; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+  .hud { position: absolute; top: 20px; text-align: center; pointer-events: none; z-index: 10; }
+  .score-badge { background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); padding: 8px 24px; border-radius: 9999px; font-size: 22px; font-weight: 800; border: 2px solid #60a5fa; letter-spacing: 1px; }
+  .controls { position: absolute; bottom: 20px; font-size: 14px; opacity: 0.8; text-align: center; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="hud"><div class="score-badge">CROWD: <span id="crowdCount">1</span></div></div>
+<canvas id="canvas" width="400" height="700"></canvas>
+<div class="controls">Drag or use Left / Right Arrow keys to steer through math gates!</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const countEl = document.getElementById('crowdCount');
+
+let W = canvas.width, H = canvas.height;
+let crowd = [{ x: W/2, y: H - 120, vx: 0, vy: 0 }];
+let playerX = W / 2;
+let targetX = W / 2;
+let roadSpeed = 4.5;
+let distance = 0;
+let gameOver = false;
+let victory = false;
+
+// Audio context
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playBeep(freq, dur, type='sine') {
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch(e){}
+}
+
+// Math gates along track
+let gates = [
+  { y: -200, leftVal: 5, leftOp: '+', rightVal: 2, rightOp: 'x', passed: false },
+  { y: -600, leftVal: 10, leftOp: '+', rightVal: 3, rightOp: 'x', passed: false },
+  { y: -1000, leftVal: 2, leftOp: 'x', rightVal: 15, rightOp: '+', passed: false },
+  { y: -1400, leftVal: 20, leftOp: '+', rightVal: 5, rightOp: '-', passed: false },
+  { y: -1800, leftVal: 3, leftOp: 'x', rightVal: 25, leftOp: '+', passed: false },
+  { y: -2300, boss: true, count: 50, passed: false }
+];
+
+// Obstacles
+let obstacles = [
+  { x: W/2 - 40, y: -400, w: 80, h: 25, type: 'spinner', angle: 0 },
+  { x: W/2 - 30, y: -800, w: 60, h: 25, type: 'spinner', angle: 0 },
+  { x: W/2 - 40, y: -1200, w: 80, h: 25, type: 'spinner', angle: 0 },
+  { x: W/2 - 50, y: -1600, w: 100, h: 25, type: 'spinner', angle: 0 }
+];
+
+// Controls
+let isDragging = false;
+canvas.addEventListener('pointerdown', (e) => {
+  isDragging = true;
+  updatePos(e);
+});
+window.addEventListener('pointermove', (e) => {
+  if (isDragging) updatePos(e);
+});
+window.addEventListener('pointerup', () => isDragging = false);
+
+function updatePos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scale = canvas.width / rect.width;
+  targetX = (e.clientX - rect.left) * scale;
+  targetX = Math.max(50, Math.min(W - 50, targetX));
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'a') targetX = Math.max(50, targetX - 40);
+  if (e.key === 'ArrowRight' || e.key === 'd') targetX = Math.min(W - 50, targetX + 40);
+  if (gameOver && (e.key === ' ' || e.key === 'Enter')) resetGame();
+});
+
+function resetGame() {
+  crowd = [{ x: W/2, y: H - 120, vx: 0, vy: 0 }];
+  playerX = W / 2;
+  targetX = W / 2;
+  distance = 0;
+  gameOver = false;
+  victory = false;
+  gates.forEach(g => g.passed = false);
+  gates[0].y = -200;
+  gates[1].y = -600;
+  gates[2].y = -1000;
+  gates[3].y = -1400;
+  gates[4].y = -1800;
+  gates[5].y = -2300;
+  obstacles[0].y = -400;
+  obstacles[1].y = -800;
+  obstacles[2].y = -1200;
+  obstacles[3].y = -1600;
+}
+
+function update() {
+  if (gameOver || victory) return;
+
+  playerX += (targetX - playerX) * 0.15;
+  distance += roadSpeed;
+
+  // Move gates and obstacles
+  gates.forEach(g => g.y += roadSpeed);
+  obstacles.forEach(o => {
+    o.y += roadSpeed;
+    o.angle += 0.05;
+  });
+
+  // Update crowd positions (stickmen cluster around playerX)
+  const targetCount = crowd.length;
+  countEl.innerText = targetCount;
+
+  crowd.forEach((m, idx) => {
+    const angle = (idx / targetCount) * Math.PI * 2 + distance * 0.02;
+    const radius = Math.min(50, Math.sqrt(idx) * 9);
+    const goalX = playerX + Math.cos(angle) * radius;
+    const goalY = (H - 120) + Math.sin(angle) * (radius * 0.6);
+    m.x += (goalX - m.x) * 0.12;
+    m.y += (goalY - m.y) * 0.12;
+  });
+
+  // Check gates
+  gates.forEach(g => {
+    if (!g.passed && g.y > H - 140 && g.y < H - 80) {
+      if (g.boss) {
+        g.passed = true;
+        if (crowd.length >= g.count) {
+          victory = true;
+          playBeep(600, 0.4);
+          setTimeout(() => playBeep(880, 0.6), 200);
+        } else {
+          gameOver = true;
+          playBeep(200, 0.5, 'sawtooth');
+        }
+      } else {
+        g.passed = true;
+        let isLeft = playerX < W / 2;
+        let op = isLeft ? g.leftOp : g.rightOp;
+        let val = isLeft ? g.leftVal : g.rightVal;
+        let newTotal = crowd.length;
+        if (op === '+') newTotal += val;
+        else if (op === 'x') newTotal *= val;
+        else if (op === '-') newTotal = Math.max(1, newTotal - val);
+        
+        playBeep(isLeft ? 520 : 640, 0.15);
+
+        // Adjust crowd count
+        newTotal = Math.min(150, Math.max(1, Math.floor(newTotal)));
+        while (crowd.length < newTotal) {
+          crowd.push({ x: playerX + (Math.random()-0.5)*30, y: (H-120) + (Math.random()-0.5)*30 });
+        }
+        while (crowd.length > newTotal) {
+          crowd.pop();
+        }
+      }
+    }
+  });
+
+  // Check obstacle collisions
+  obstacles.forEach(o => {
+    if (o.y > H - 200 && o.y < H - 50) {
+      crowd = crowd.filter(m => {
+        const dx = m.x - o.x;
+        const dy = m.y - o.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 30) {
+          playBeep(180, 0.08, 'sawtooth');
+          return false;
+        }
+        return true;
+      });
+      if (crowd.length === 0) {
+        gameOver = true;
+        playBeep(140, 0.6, 'sawtooth');
+      }
+    }
+  });
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Perspective Track
+  const topW = W * 0.5;
+  const bottomW = W * 0.9;
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath();
+  ctx.moveTo(W/2 - bottomW/2, H);
+  ctx.lineTo(W/2 + bottomW/2, H);
+  ctx.lineTo(W/2 + topW/2, 0);
+  ctx.lineTo(W/2 - topW/2, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // Track stripes
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 4;
+  ctx.setLineDash([20, 20]);
+  ctx.lineDashOffset = -distance * 2;
+  ctx.beginPath();
+  ctx.moveTo(W/2, 0);
+  ctx.lineTo(W/2, H);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Draw Gates
+  gates.forEach(g => {
+    if (g.y > -100 && g.y < H + 100) {
+      if (g.boss) {
+        // Red Castle Boss
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(W/2 - 90, g.y - 40, 180, 80);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`BOSS: ${g.count}`, W/2, g.y + 5);
+      } else {
+        const gw = 120, gh = 70;
+        // Left Gate
+        ctx.fillStyle = g.leftOp === '-' ? 'rgba(239, 68, 68, 0.85)' : 'rgba(16, 185, 129, 0.85)';
+        ctx.fillRect(W/2 - gw - 5, g.y, gw, gh);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(W/2 - gw - 5, g.y, gw, gh);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${g.leftOp}${g.leftVal}`, W/2 - gw/2 - 5, g.y + 45);
+
+        // Right Gate
+        ctx.fillStyle = g.rightOp === '-' ? 'rgba(239, 68, 68, 0.85)' : 'rgba(59, 130, 246, 0.85)';
+        ctx.fillRect(W/2 + 5, g.y, gw, gh);
+        ctx.strokeRect(W/2 + 5, g.y, gw, gh);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`${g.rightOp}${g.rightVal}`, W/2 + gw/2 + 5, g.y + 45);
+      }
+    }
+  });
+
+  // Draw Obstacles
+  obstacles.forEach(o => {
+    if (o.y > -50 && o.y < H + 50) {
+      ctx.save();
+      ctx.translate(o.x, o.y);
+      ctx.rotate(o.angle);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-o.w/2, -o.h/2, o.w, o.h);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(0, 0, 8, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+  });
+
+  // Draw Crowd (Blue Stickmen)
+  crowd.forEach(m => {
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    ctx.beginPath();
+    ctx.ellipse(m.x, m.y + 14, 8, 4, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // Body
+    ctx.fillStyle = '#2563eb';
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, 7, 0, Math.PI*2); // head
+    ctx.fill();
+    ctx.fillRect(m.x - 4, m.y + 5, 8, 10); // torso
+  });
+
+  // Game Over / Victory Overlay
+  if (gameOver) {
+    ctx.fillStyle = 'rgba(0,0,0,0.75)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#ef4444';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('DEFEATED!', W/2, H/2 - 20);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '18px sans-serif';
+    ctx.fillText('Tap or Press Space to Retry', W/2, H/2 + 30);
+  } else if (victory) {
+    ctx.fillStyle = 'rgba(0,0,0,0.75)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#10b981';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('VICTORY!', W/2, H/2 - 20);
+    ctx.fillStyle = '#facc15';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText(`Crowd Size: ${crowd.length}`, W/2, H/2 + 20);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '18px sans-serif';
+    ctx.fillText('Tap or Press Space to Play Again', W/2, H/2 + 60);
+  }
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+canvas.addEventListener('click', () => {
+  if (gameOver || victory) resetGame();
+});
+loop();
+</script>
+</body>
+</html>

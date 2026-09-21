@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>MR RACER - Car Racing 3D</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body { background: #0f172a; color: white; font-family: 'Segoe UI', system-ui, sans-serif; overflow: hidden; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #canvas { background: #1e293b; border: 6px solid #eab308; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+  .hud { position: absolute; top: 15px; display: flex; gap: 30px; font-size: 22px; font-weight: 800; color: #facc15; }
+  .controls { margin-top: 10px; font-size: 14px; color: #94a3b8; text-align: center; }
+</style>
+</head>
+<body>
+<div class="hud">
+  <div>SPEED: <span id="speedEl">160</span> KM/H</div>
+  <div>SCORE: <span id="scoreEl">0</span></div>
+</div>
+<canvas id="canvas" width="600" height="400"></canvas>
+<div class="controls">Arrow Left / Right: Steer | Space / Up: Nitro Boost | Weave through traffic!</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const speedEl = document.getElementById('speedEl');
+const scoreEl = document.getElementById('scoreEl');
+
+let score = 0;
+let speed = 120;
+let isNitro = false;
+let gameOver = false;
+
+// Audio
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function engineRoar(pitch=120) {
+  try {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sawtooth';
+    o.frequency.value = pitch;
+    g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start();
+    o.stop(audioCtx.currentTime + 0.08);
+  } catch(e){}
+}
+
+let player = {
+  x: 300,
+  y: 330,
+  targetX: 300,
+  w: 42,
+  h: 70
+};
+
+let traffic = [];
+function spawnTraffic(y) {
+  let laneX = 220 + Math.floor(Math.random() * 3) * 80;
+  let colors = ['#3b82f6', '#ef4444', '#10b981', '#a855f7', '#f97316'];
+  traffic.push({
+    x: laneX,
+    y,
+    w: 40,
+    h: 65,
+    speed: 4 + Math.random() * 2,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  });
+}
+
+for (let y = -100; y > -1000; y -= 220) {
+  spawnTraffic(y);
+}
+
+let keys = {};
+window.addEventListener('keydown', (e) => {
+  keys[e.key] = true;
+  if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') isNitro = true;
+  if (gameOver && (e.key === ' ' || e.key === 'Enter')) resetGame();
+});
+window.addEventListener('keyup', (e) => {
+  keys[e.key] = false;
+  if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') isNitro = false;
+});
+
+function resetGame() {
+  score = 0;
+  speed = 120;
+  player.x = 300;
+  player.targetX = 300;
+  traffic = [];
+  for (let y = -100; y > -1000; y -= 220) spawnTraffic(y);
+  gameOver = false;
+}
+
+let roadOffset = 0;
+function update() {
+  if (gameOver) return;
+
+  let currentSpeed = isNitro ? 220 : 160;
+  speed += (currentSpeed - speed) * 0.1;
+  speedEl.innerText = Math.floor(speed);
+
+  score += Math.floor(speed / 30);
+  scoreEl.innerText = score;
+
+  roadOffset += speed * 0.1;
+  engineRoar(speed * 0.8);
+
+  // Steer
+  if (keys['ArrowLeft'] || keys['a']) player.targetX = Math.max(180, player.targetX - 7);
+  if (keys['ArrowRight'] || keys['d']) player.targetX = Math.min(420, player.targetX + 7);
+  player.x += (player.targetX - player.x) * 0.2;
+
+  // Move traffic
+  traffic.forEach(t => {
+    t.y += (speed * 0.08) - t.speed;
+
+    // Check collision
+    if (Math.abs(player.x - t.x) < 36 && Math.abs(player.y - t.y) < 60) {
+      gameOver = true;
+      engineRoar(60);
+    }
+  });
+
+  // Recycle traffic
+  if (traffic.length > 0 && traffic[0].y > 450) {
+    traffic.shift();
+    let lastY = traffic[traffic.length - 1].y;
+    spawnTraffic(lastY - 250);
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Road
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(160, 0, 280, canvas.height);
+
+  // Road borders
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(150, 0, 10, canvas.height);
+  ctx.fillRect(440, 0, 10, canvas.height);
+
+  // Lane Dashes
+  ctx.strokeStyle = '#f8fafc';
+  ctx.lineWidth = 4;
+  ctx.setLineDash([25, 25]);
+  ctx.lineDashOffset = -roadOffset;
+
+  ctx.beginPath();
+  ctx.moveTo(250, 0); ctx.lineTo(250, canvas.height);
+  ctx.moveTo(350, 0); ctx.lineTo(350, canvas.height);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Draw Traffic Cars
+  traffic.forEach(t => {
+    ctx.fillStyle = t.color;
+    ctx.fillRect(t.x - t.w/2, t.y - t.h/2, t.w, t.h);
+    // Roof & Windows
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(t.x - t.w/2 + 6, t.y - t.h/2 + 15, t.w - 12, t.h - 30);
+    // Taillights
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(t.x - t.w/2 + 4, t.y + t.h/2 - 6, 8, 4);
+    ctx.fillRect(t.x + t.w/2 - 12, t.y + t.h/2 - 6, 8, 4);
+  });
+
+  // Draw Player Supercar (Yellow Lamborghini)
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(player.x - player.w/2, player.y - player.h/2, player.w, player.h);
+
+  // Aerodynamic hood
+  ctx.fillStyle = '#eab308';
+  ctx.beginPath();
+  ctx.moveTo(player.x - player.w/2, player.y - player.h/2);
+  ctx.lineTo(player.x + player.w/2, player.y - player.h/2);
+  ctx.lineTo(player.x + player.w/2 - 6, player.y - player.h/2 + 20);
+  ctx.lineTo(player.x - player.w/2 + 6, player.y - player.h/2 + 20);
+  ctx.closePath();
+  ctx.fill();
+
+  // Tinted Windshield
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(player.x - player.w/2 + 8, player.y - player.h/2 + 22, player.w - 16, 26);
+
+  // Headlights
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(player.x - player.w/2 + 4, player.y - player.h/2 + 2, 8, 6);
+  ctx.fillRect(player.x + player.w/2 - 12, player.y - player.h/2 + 2, 8, 6);
+
+  // Nitro Flames
+  if (isNitro) {
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.moveTo(player.x - 10, player.y + player.h/2);
+    ctx.lineTo(player.x, player.y + player.h/2 + 25 + Math.random()*15);
+    ctx.lineTo(player.x + 10, player.y + player.h/2);
+    ctx.fill();
+  }
+
+  if (gameOver) {
+    ctx.fillStyle = 'rgba(0,0,0,0.8)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ef4444';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('CRASHED AT HIGH SPEED!', canvas.width/2, canvas.height/2 - 10);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '16px sans-serif';
+    ctx.fillText('Press Space / Tap to Race Again', canvas.width/2, canvas.height/2 + 30);
+  }
+
+  requestAnimationFrame(draw);
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+canvas.addEventListener('click', () => {
+  if (gameOver) resetGame();
+});
+loop();
+</script>
+</body>
+</html>

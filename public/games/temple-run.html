@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Temple Run 2 - Ancient Idol Escape</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body { background: #1c1917; color: white; font-family: 'Segoe UI', system-ui, sans-serif; overflow: hidden; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #canvas { background: linear-gradient(180deg, #78350f 0%, #451a03 50%, #292524 100%); border: 6px solid #d97706; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+  .hud { position: absolute; top: 15px; display: flex; gap: 30px; font-size: 20px; font-weight: bold; color: #fde047; }
+  .controls { margin-top: 10px; font-size: 14px; color: #fed7aa; text-align: center; }
+</style>
+</head>
+<body>
+<div class="hud">
+  <div>METERS: <span id="dist">0</span>m</div>
+  <div>COINS: <span id="coins">0</span> 🪙</div>
+</div>
+<canvas id="canvas" width="400" height="600"></canvas>
+<div class="controls">Left/Right Arrow: Switch Lanes | Up Arrow: Jump | Down Arrow: Slide</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const distEl = document.getElementById('dist');
+const coinEl = document.getElementById('coins');
+
+let distance = 0;
+let coins = 0;
+let gameOver = false;
+
+// Audio
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function beep(f, d) {
+  try {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + d);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start();
+    o.stop(audioCtx.currentTime + d);
+  } catch(e){}
+}
+
+const lanes = [120, 200, 280];
+let currentLane = 1;
+
+let player = {
+  x: 200,
+  y: 480,
+  targetX: 200,
+  jumpY: 0,
+  isJumping: false,
+  isSliding: false,
+  slideTimer: 0
+};
+
+let obstacles = [];
+let coinItems = [];
+
+function spawnItems(z) {
+  let lane = Math.floor(Math.random() * 3);
+  let type = Math.random() < 0.5 ? 'barrier' : 'flame';
+  obstacles.push({ z, lane, type });
+
+  // Spawn coins in another lane
+  let coinLane = (lane + 1) % 3;
+  for (let i = 0; i < 3; i++) {
+    coinItems.push({ z: z + i * 40, lane: coinLane, collected: false });
+  }
+}
+
+for (let z = -300; z > -2500; z -= 300) {
+  spawnItems(z);
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'a') {
+    if (currentLane > 0) currentLane--;
+    beep(350, 0.05);
+  }
+  if (e.key === 'ArrowRight' || e.key === 'd') {
+    if (currentLane < 2) currentLane++;
+    beep(350, 0.05);
+  }
+  if ((e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') && !player.isJumping) {
+    player.isJumping = true;
+    player.jumpY = -12;
+    beep(550, 0.1);
+  }
+  if ((e.key === 'ArrowDown' || e.key === 's') && !player.isSliding) {
+    player.isSliding = true;
+    player.slideTimer = 30;
+    beep(400, 0.1);
+  }
+  if (gameOver && (e.key === ' ' || e.key === 'Enter')) resetGame();
+});
+
+// Touch swipe
+let touchX = 0, touchY = 0;
+canvas.addEventListener('touchstart', e => {
+  touchX = e.touches[0].clientX;
+  touchY = e.touches[0].clientY;
+});
+canvas.addEventListener('touchend', e => {
+  let dx = e.changedTouches[0].clientX - touchX;
+  let dy = e.changedTouches[0].clientY - touchY;
+  if (Math.abs(dx) > Math.abs(dy)) {
+    if (dx > 30 && currentLane < 2) currentLane++;
+    else if (dx < -30 && currentLane > 0) currentLane--;
+  } else {
+    if (dy < -30 && !player.isJumping) { player.isJumping = true; player.jumpY = -12; }
+    else if (dy > 30 && !player.isSliding) { player.isSliding = true; player.slideTimer = 30; }
+  }
+});
+
+function resetGame() {
+  distance = 0;
+  coins = 0;
+  currentLane = 1;
+  player.x = 200;
+  player.targetX = 200;
+  player.jumpY = 0;
+  player.isJumping = false;
+  player.isSliding = false;
+  obstacles = [];
+  coinItems = [];
+  for (let z = -300; z > -2500; z -= 300) spawnItems(z);
+  gameOver = false;
+}
+
+function update() {
+  if (gameOver) return;
+
+  const SPEED = 8;
+  distance += 1;
+  distEl.innerText = distance;
+
+  player.targetX = lanes[currentLane];
+  player.x += (player.targetX - player.x) * 0.2;
+
+  // Jump physics
+  if (player.isJumping) {
+    player.y += player.jumpY;
+    player.jumpY += 0.8; // gravity
+    if (player.y >= 480) {
+      player.y = 480;
+      player.isJumping = false;
+    }
+  }
+
+  // Slide timer
+  if (player.isSliding) {
+    player.slideTimer--;
+    if (player.slideTimer <= 0) player.isSliding = false;
+  }
+
+  // Advance obstacles & coins
+  obstacles.forEach(o => o.z += SPEED);
+  coinItems.forEach(c => c.z += SPEED);
+
+  // Check coin collect
+  coinItems.forEach(c => {
+    if (!c.collected && c.z > 440 && c.z < 520 && lanes[c.lane] === lanes[currentLane]) {
+      c.collected = true;
+      coins++;
+      coinEl.innerText = coins;
+      beep(700, 0.08);
+    }
+  });
+
+  // Check obstacle collision
+  obstacles.forEach(o => {
+    if (o.z > 460 && o.z < 510 && lanes[o.lane] === lanes[currentLane]) {
+      if (o.type === 'barrier' && !player.isJumping) {
+        gameOver = true;
+        beep(140, 0.4);
+      } else if (o.type === 'flame' && !player.isSliding) {
+        gameOver = true;
+        beep(140, 0.4);
+      }
+    }
+  });
+
+  // Recycle offscreen
+  if (obstacles.length > 0 && obstacles[0].z > 650) {
+    obstacles.shift();
+    let lastZ = obstacles[obstacles.length - 1].z;
+    spawnItems(lastZ - 300);
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Perspective Temple Track
+  ctx.fillStyle = '#78350f';
+  ctx.beginPath();
+  ctx.moveTo(140, 100);
+  ctx.lineTo(260, 100);
+  ctx.lineTo(360, 600);
+  ctx.lineTo(40, 600);
+  ctx.closePath();
+  ctx.fill();
+
+  // Lane dividers
+  ctx.strokeStyle = '#b45309';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(180, 100); ctx.lineTo(145, 600);
+  ctx.moveTo(220, 100); ctx.lineTo(255, 600);
+  ctx.stroke();
+
+  // Draw Coins
+  coinItems.forEach(c => {
+    if (!c.collected && c.z > 100 && c.z < 600) {
+      let progress = (c.z - 100) / 500;
+      let lx = 140 + progress * (40 - 140) + c.lane * (80 + progress * 80);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(lx, c.z, 6 + progress * 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  // Draw Obstacles
+  obstacles.forEach(o => {
+    if (o.z > 100 && o.z < 600) {
+      let progress = (o.z - 100) / 500;
+      let lx = 140 + progress * (40 - 140) + o.lane * (80 + progress * 80);
+      let ow = 30 + progress * 40;
+      let oh = 15 + progress * 25;
+
+      if (o.type === 'barrier') {
+        // High wooden tree trunk
+        ctx.fillStyle = '#854d0e';
+        ctx.fillRect(lx - ow/2, o.z - oh, ow, oh);
+      } else {
+        // Flaming arch
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(lx - ow/2, o.z - oh * 1.5, ow, 10);
+      }
+    }
+  });
+
+  // Draw Player
+  ctx.fillStyle = '#f59e0b';
+  let ph = player.isSliding ? 18 : 36;
+  let py = player.y - ph;
+  ctx.fillRect(player.x - 14, py, 28, ph);
+  // Head / Hat
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(player.x - 12, py - 12, 24, 12);
+
+  if (gameOver) {
+    ctx.fillStyle = 'rgba(0,0,0,0.75)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#f97316';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('CAUGHT BY DEMON!', canvas.width/2, canvas.height/2 - 10);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '16px sans-serif';
+    ctx.fillText('Press Space / Tap to Escape Again', canvas.width/2, canvas.height/2 + 30);
+  }
+
+  requestAnimationFrame(draw);
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+canvas.addEventListener('click', () => {
+  if (gameOver) resetGame();
+});
+loop();
+</script>
+</body>
+</html>

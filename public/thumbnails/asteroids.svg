@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <rect width="600" height="600" fill="#050510" rx="48"/>
+  <!-- Vector Ship -->
+  <g transform="translate(300, 270) rotate(-45)">
+    <polygon points="0,-40 25,30 0,18 -25,30" fill="none" stroke="#38bdf8" stroke-width="6"/>
+  </g>
+  <!-- Rocks -->
+  <polygon points="120,120 170,90 210,130 190,190 140,210 90,170" fill="none" stroke="#94a3b8" stroke-width="6"/>
+  <polygon points="420,280 470,250 510,290 480,350 430,340 400,310" fill="none" stroke="#94a3b8" stroke-width="6"/>
+  <polygon points="200,370 240,350 260,390 230,420 190,410" fill="none" stroke="#94a3b8" stroke-width="5"/>
+  <text x="300" y="530" font-family="system-ui, sans-serif" font-size="36" font-weight="900" fill="#38bdf8" text-anchor="middle" letter-spacing="4">ASTEROIDS BLASТ</text>
+</svg>

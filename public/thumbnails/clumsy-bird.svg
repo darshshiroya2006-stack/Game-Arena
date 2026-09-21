@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#042f2e"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)" rx="48"/>
+  <!-- Pipes -->
+  <rect x="120" y="60" width="80" height="150" fill="#10b981" rx="8"/>
+  <rect x="110" y="210" width="100" height="40" fill="#059669" rx="6"/>
+  <rect x="120" y="380" width="80" height="150" fill="#10b981" rx="8"/>
+  <rect x="110" y="340" width="100" height="40" fill="#059669" rx="6"/>
+  <!-- Bird -->
+  <circle cx="380" cy="280" r="50" fill="#fbbf24"/>
+  <circle cx="405" cy="265" r="14" fill="#ffffff"/>
+  <circle cx="410" cy="265" r="6" fill="#0f172a"/>
+  <polygon points="415,275 455,290 415,305" fill="#f97316"/>
+  <ellipse cx="345" cy="285" rx="25" ry="15" fill="#f59e0b"/>
+  <text x="300" y="540" font-family="system-ui, sans-serif" font-size="36" font-weight="900" fill="#6ee7b7" text-anchor="middle" letter-spacing="4">CLUMSY BIRD</text>
+</svg>

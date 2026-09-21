@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <rect width="600" height="600" fill="#090d16" rx="48"/>
+  <!-- Pacman -->
+  <g transform="translate(180, 260)">
+    <path d="M 0,0 L 80,-80 A 110,110 0 1,0 80,80 Z" fill="#eab308"/>
+    <circle cx="10" cy="-60" r="12" fill="#090d16"/>
+  </g>
+  <!-- Dots -->
+  <circle cx="350" cy="260" r="16" fill="#fde047"/>
+  <circle cx="430" cy="260" r="16" fill="#fde047"/>
+  <circle cx="510" cy="260" r="26" fill="#f59e0b"/>
+  <text x="300" y="530" font-family="system-ui, sans-serif" font-size="36" font-weight="900" fill="#fde047" text-anchor="middle" letter-spacing="6">PACMAN RETRO</text>
+</svg>

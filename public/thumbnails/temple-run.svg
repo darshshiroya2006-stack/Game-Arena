@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#14532d"/>
+      <stop offset="100%" stop-color="#052e16"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="50%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#a16207"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)" rx="48"/>
+  <!-- Golden Idol Mask -->
+  <g transform="translate(300, 280)">
+    <!-- Outer Mask Shape -->
+    <rect x="-130" y="-160" width="260" height="320" rx="40" fill="url(#gold)"/>
+    <!-- Headpiece carvings -->
+    <rect x="-100" y="-190" width="200" height="40" rx="12" fill="#ca8a04"/>
+    <circle cx="0" cy="-170" r="16" fill="#ef4444"/>
+    <!-- Eyes -->
+    <ellipse cx="-55" cy="-60" rx="32" ry="24" fill="#0f172a"/>
+    <ellipse cx="55" cy="-60" rx="32" ry="24" fill="#0f172a"/>
+    <circle cx="-55" cy="-60" r="14" fill="#ef4444"/>
+    <circle cx="55" cy="-60" r="14" fill="#ef4444"/>
+    <!-- Snout & Mouth -->
+    <polygon points="0,-10 -30,40 30,40" fill="#854d0e"/>
+    <rect x="-70" y="70" width="140" height="50" rx="14" fill="#0f172a"/>
+    <!-- Teeth -->
+    <rect x="-50" y="70" width="20" height="20" fill="#f8fafc"/>
+    <rect x="-10" y="70" width="20" height="20" fill="#f8fafc"/>
+    <rect x="30" y="70" width="20" height="20" fill="#f8fafc"/>
+    <rect x="-30" y="100" width="20" height="20" fill="#f8fafc"/>
+    <rect x="10" y="100" width="20" height="20" fill="#f8fafc"/>
+  </g>
+  <text x="300" y="550" font-family="system-ui, sans-serif" font-size="34" font-weight="900" fill="#fde047" text-anchor="middle" letter-spacing="4">TEMPLE RUN 2</text>
+</svg>

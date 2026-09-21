@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"><title>Connect Four 2P</title>
+  <style>
+    body{margin:0;background:#090d16;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:#60a5fa;user-select:none;}
+    #b{display:grid;grid-template-columns:repeat(7,46px);gap:6px;background:#2563eb;padding:12px;border-radius:16px;box-shadow:0 0 30px rgba(37,99,235,0.3);}
+    .c{width:46px;height:46px;background:#090d16;border-radius:50%;cursor:pointer;}
+    .r{background:#ef4444 !important;} .y{background:#eab308 !important;}
+    #s{margin-bottom:12px;font-size:20px;font-weight:bold;}
+  </style>
+</head>
+<body>
+  <div id="s">TURN: <span id="t" style="color:#ef4444;">RED</span></div>
+  <div id="b"></div>
+  <script>
+    const bEl=document.getElementById('b'),tEl=document.getElementById('t'),cols=7,rows=6;
+    let b=Array.from({length:rows},()=>Array(cols).fill(null)),turn='red';
+    for(let r=0;r<rows;r++){for(let cl=0;cl<cols;cl++){
+      const el=document.createElement('div');el.className='c';
+      el.addEventListener('click',()=>{
+        for(let row=rows-1;row>=0;row--){
+          if(!b[row][cl]){
+            b[row][cl]=turn;
+            document.querySelectorAll('.c')[row*cols+cl].classList.add(turn==='red'?'r':'y');
+            turn=turn==='red'?'yellow':'red';tEl.textContent=turn.toUpperCase();
+            tEl.style.color=turn==='red'?'#ef4444':'#eab308';
+            break;
+          }
+        }
+      });
+      bEl.appendChild(el);
+    }}
+  </script>
+</body>
+</html>

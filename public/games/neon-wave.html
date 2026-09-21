@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Neon Wave - Geometry Rhythm Challenge</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body { background: #030712; color: white; font-family: 'Segoe UI', system-ui, sans-serif; overflow: hidden; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #canvas { background: #090514; border: 4px solid #c084fc; border-radius: 16px; box-shadow: 0 0 40px rgba(192, 132, 252, 0.4); }
+  .hud { position: absolute; top: 15px; display: flex; gap: 30px; font-size: 20px; font-weight: bold; color: #f0abfc; }
+  .controls { margin-top: 10px; font-size: 14px; color: #d8b4fe; text-align: center; }
+</style>
+</head>
+<body>
+<div class="hud">
+  <div>SCORE: <span id="score">0</span></div>
+  <div>BEST: <span id="best">0</span></div>
+</div>
+<canvas id="canvas" width="640" height="360"></canvas>
+<div class="controls">Hold Click / Space to Fly Up diagonally, Release to Dive Down! Dodge glowing spikes!</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const scoreEl = document.getElementById('score');
+const bestEl = document.getElementById('best');
+
+let score = 0;
+let best = 0;
+let gameOver = false;
+
+// Audio
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function beep(f, d, t='sawtooth') {
+  try {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = t;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + d);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start();
+    o.stop(audioCtx.currentTime + d);
+  } catch(e){}
+}
+
+let player = {
+  x: 100,
+  y: 180,
+  speed: 5.5,
+  size: 14,
+  isHolding: false,
+  trail: []
+};
+
+// Spikes & Portals
+let obstacles = [];
+function spawnObstacle(x) {
+  let h = 40 + Math.random() * 80;
+  let isTop = Math.random() > 0.5;
+  obstacles.push({
+    x,
+    w: 30,
+    h,
+    isTop,
+    color: '#ec4899'
+  });
+}
+
+for (let x = 400; x < 2000; x += 180) {
+  spawnObstacle(x);
+}
+
+// Input
+window.addEventListener('pointerdown', () => player.isHolding = true);
+window.addEventListener('pointerup', () => player.isHolding = false);
+window.addEventListener('keydown', (e) => {
+  if (e.key === ' ' || e.key === 'ArrowUp') player.isHolding = true;
+  if (gameOver && (e.key === ' ' || e.key === 'Enter')) resetGame();
+});
+window.addEventListener('keyup', (e) => {
+  if (e.key === ' ' || e.key === 'ArrowUp') player.isHolding = false;
+});
+
+function resetGame() {
+  score = 0;
+  scoreEl.innerText = '0';
+  player.y = 180;
+  player.trail = [];
+  obstacles = [];
+  for (let x = 400; x < 2000; x += 180) spawnObstacle(x);
+  gameOver = false;
+}
+
+function update() {
+  if (gameOver) return;
+
+  score += 1;
+  scoreEl.innerText = Math.floor(score / 5);
+  if (score / 5 > best) {
+    best = Math.floor(score / 5);
+    bestEl.innerText = best;
+  }
+
+  // Wave 45-degree angle movement
+  if (player.isHolding) {
+    player.y -= player.speed;
+  } else {
+    player.y += player.speed;
+  }
+
+  // Trail
+  player.trail.unshift({ x: player.x, y: player.y });
+  if (player.trail.length > 25) player.trail.pop();
+
+  // Move obstacles
+  obstacles.forEach(o => o.x -= player.speed);
+  // Respawn offscreen
+  if (obstacles.length > 0 && obstacles[0].x < -50) {
+    obstacles.shift();
+    let lastX = obstacles[obstacles.length - 1].x;
+    spawnObstacle(lastX + 180 + Math.random() * 50);
+  }
+
+  // Ceiling & Floor death
+  if (player.y - player.size < 0 || player.y + player.size > canvas.height) {
+    gameOver = true;
+    beep(130, 0.4);
+  }
+
+  // Obstacle collision
+  obstacles.forEach(o => {
+    let ox = o.x;
+    let oy = o.isTop ? 0 : canvas.height - o.h;
+    if (player.x + player.size > ox && player.x - player.size < ox + o.w) {
+      if (o.isTop && player.y - player.size < o.h) {
+        gameOver = true;
+        beep(130, 0.4);
+      } else if (!o.isTop && player.y + player.size > canvas.height - o.h) {
+        gameOver = true;
+        beep(130, 0.4);
+      }
+    }
+  });
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Background Grid Pulse
+  ctx.strokeStyle = 'rgba(192, 132, 252, 0.08)';
+  ctx.lineWidth = 1;
+  for (let x = (score * -2) % 40; x < canvas.width; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvas.height);
+    ctx.stroke();
+  }
+
+  // Draw Trail
+  if (player.trail.length > 1) {
+    ctx.strokeStyle = '#c084fc';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(player.trail[0].x, player.trail[0].y);
+    for (let i = 1; i < player.trail.length; i++) {
+      ctx.lineTo(player.trail[i].x - i * 4, player.trail[i].y);
+    }
+    ctx.stroke();
+  }
+
+  // Draw Obstacles (Spikes)
+  obstacles.forEach(o => {
+    ctx.fillStyle = o.color;
+    ctx.beginPath();
+    if (o.isTop) {
+      ctx.moveTo(o.x, 0);
+      ctx.lineTo(o.x + o.w, 0);
+      ctx.lineTo(o.x + o.w/2, o.h);
+    } else {
+      ctx.moveTo(o.x, canvas.height);
+      ctx.lineTo(o.x + o.w, canvas.height);
+      ctx.lineTo(o.x + o.w/2, canvas.height - o.h);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Glow outline
+    ctx.strokeStyle = '#f472b6';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+
+  // Draw Wave Arrow (Player)
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  let rot = player.isHolding ? -Math.PI / 4 : Math.PI / 4;
+  ctx.rotate(rot);
+
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath();
+  ctx.moveTo(player.size * 1.5, 0);
+  ctx.lineTo(-player.size, -player.size);
+  ctx.lineTo(-player.size * 0.4, 0);
+  ctx.lineTo(-player.size, player.size);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+
+  if (gameOver) {
+    ctx.fillStyle = 'rgba(0,0,0,0.8)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ec4899';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('CRASHED!', canvas.width/2, canvas.height/2 - 10);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '16px sans-serif';
+    ctx.fillText('Press Space or Tap to Restart', canvas.width/2, canvas.height/2 + 30);
+  }
+
+  requestAnimationFrame(draw);
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+canvas.addEventListener('click', () => {
+  if (gameOver) resetGame();
+});
+loop();
+</script>
+</body>
+</html>

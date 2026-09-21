@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"><title>Memory Match</title>
+  <style>
+    body{margin:0;background:#1e1b4b;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:#a5b4fc;user-select:none;}
+    #g{display:grid;grid-template-columns:repeat(4,70px);gap:10px;}
+    .c{width:70px;height:70px;background:#312e81;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer;border:2px solid #4338ca;}
+    .rev{background:#4338ca;}
+    #s{margin-bottom:16px;font-size:18px;font-weight:bold;}
+  </style>
+</head>
+<body>
+  <div id="s">MATCHES: <span id="m">0</span> / 8</div>
+  <div id="g"></div>
+  <script>
+    const g=document.getElementById('g'),mEl=document.getElementById('m');
+    const icons=['💎','🎮','🚀','⭐','🔥','🍕','🎉','⚡'];
+    let deck=[...icons,...icons].sort(()=>Math.random()-0.5),first=null,second=null,matches=0,lock=false;
+    deck.forEach((ic,i)=>{
+      const el=document.createElement('div');el.className='c';el.textContent='❓';
+      el.addEventListener('click',()=>{
+        if(lock||el.textContent!=='❓')return;
+        el.textContent=ic;el.classList.add('rev');
+        if(!first){first={el,ic};}else{
+          second={el,ic};lock=true;
+          if(first.ic===second.ic){
+            matches++;mEl.textContent=matches;first=null;second=null;lock=false;
+            if(matches===8)alert('Well Done! Memory Master!');
+          }else{
+            setTimeout(()=>{first.el.textContent='❓';first.el.classList.remove('rev');second.el.textContent='❓';second.el.classList.remove('rev');first=null;second=null;lock=false;},700);
+          }
+        }
+      });
+      g.appendChild(el);
+    });
+  </script>
+</body>
+</html>
