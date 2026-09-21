@@ -6,86 +6,88 @@ import { CATEGORIES } from "@/data/games";
 
 export default function Footer({ onSelectCategory }) {
   return (
-    <footer className="w-full mt-auto border-t border-white/10 bg-[#070a12] text-slate-400 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-        {/* Brand */}
-        <div className="space-y-3 md:col-span-2">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-400 via-rose-500 to-cyan-400 flex items-center justify-center text-slate-950">
-              <Gamepad2 className="w-5 h-5 text-slate-950 fill-current" />
+    <footer className="w-full max-w-[1700px] mx-auto px-2.5 sm:px-6 my-6 sm:my-10">
+      <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-white/60 p-6 sm:p-10 text-slate-600">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+          {/* Brand */}
+          <div className="space-y-3 md:col-span-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-500 to-teal-500 flex items-center justify-center text-white shadow-sm">
+                <Gamepad2 className="w-5 h-5 fill-current" />
+              </div>
+              <span className="text-xl font-black text-slate-900 tracking-tight">
+                GAME<span className="text-teal-500">ARENA</span>
+              </span>
             </div>
-            <span className="text-lg font-black text-white tracking-tight">
-              GAME<span className="text-cyan-400">ARENA</span>
-            </span>
+            <p className="text-xs sm:text-sm text-slate-600 max-w-md leading-relaxed">
+              The ultimate arena for free online web games. Play Subway Surfers, Hill Climb Racing,
+              Drive Mad, Moto X3M, Monkey Mart, and 20+ authentic games instantly in your browser
+              with zero downloads or installs.
+            </p>
+            <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
+              <span>Next.js Fullstack</span>
+              <span>•</span>
+              <span className="flex items-center gap-1 text-teal-600 font-bold">
+                <Sparkles className="w-3 h-3" /> 100% Free & Unblocked
+              </span>
+            </div>
           </div>
-          <p className="text-xs sm:text-sm text-slate-400 max-w-md leading-relaxed">
-            The ultimate arena for free online web games. Play 2048, Hextris,
-            Clumsy Bird, T-Rex Dino, Cyber Racer, and multiplayer games instantly in your browser
-            with zero downloads or installs.
-          </p>
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <span>Powered by Next.js & Fullstack Backend</span>
-            <span>•</span>
-            <span className="flex items-center gap-1 text-cyan-400">
-              <Sparkles className="w-3 h-3" /> 100% Free to Play
-            </span>
-          </div>
-        </div>
 
-        {/* Quick Categories */}
-        <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
-            Popular Categories
-          </h4>
-          <ul className="space-y-2 text-xs sm:text-sm">
-            {CATEGORIES.slice(1).map((cat) => (
-              <li key={cat.id}>
-                <button
-                  onClick={() => onSelectCategory(cat.id)}
-                  className="hover:text-cyan-400 transition-colors"
-                >
-                  {cat.name} Games
-                </button>
+          {/* Quick Categories */}
+          <div>
+            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-3">
+              Popular Categories
+            </h4>
+            <ul className="grid grid-cols-2 sm:grid-cols-1 gap-2 text-xs sm:text-sm font-medium">
+              {CATEGORIES.slice(1).map((cat) => (
+                <li key={cat.id}>
+                  <button
+                    onClick={() => onSelectCategory(cat.id)}
+                    className="hover:text-teal-600 transition-colors text-left"
+                  >
+                    {cat.name} Games
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* About & Legal */}
+          <div>
+            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-3">
+              Platform
+            </h4>
+            <ul className="space-y-2 text-xs sm:text-sm font-medium">
+              <li>
+                <span className="hover:text-teal-600 cursor-pointer">
+                  About Game Arena
+                </span>
               </li>
-            ))}
-          </ul>
+              <li>
+                <span className="hover:text-teal-600 cursor-pointer">
+                  Game Developers
+                </span>
+              </li>
+              <li>
+                <span className="hover:text-teal-600 cursor-pointer">
+                  Privacy Policy
+                </span>
+              </li>
+              <li>
+                <span className="hover:text-teal-600 cursor-pointer">
+                  Terms of Service
+                </span>
+              </li>
+            </ul>
+          </div>
         </div>
 
-        {/* About & Legal */}
-        <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
-            Platform
-          </h4>
-          <ul className="space-y-2 text-xs sm:text-sm">
-            <li>
-              <span className="hover:text-slate-300 cursor-pointer">
-                About Game Arena
-              </span>
-            </li>
-            <li>
-              <span className="hover:text-slate-300 cursor-pointer">
-                Game Developers
-              </span>
-            </li>
-            <li>
-              <span className="hover:text-slate-300 cursor-pointer">
-                Privacy Policy
-              </span>
-            </li>
-            <li>
-              <span className="hover:text-slate-300 cursor-pointer">
-                Terms of Service
-              </span>
-            </li>
-          </ul>
+        <div className="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3 text-center sm:text-left">
+          <p>© {new Date().getFullYear()} Game Arena. All games are property of their respective creators.</p>
+          <p className="flex items-center gap-1">
+            Crafted with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" /> for gamers worldwide.
+          </p>
         </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
-        <p>© {new Date().getFullYear()} Game Arena. All games are property of their respective creators.</p>
-        <p className="flex items-center gap-1">
-          Crafted with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" /> for gamers worldwide.
-        </p>
       </div>
     </footer>
   );

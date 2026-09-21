@@ -135,8 +135,8 @@ export default function GamePlayer({
     if (nextFavorite) {
       try {
         confetti({
-          particleCount: 80,
-          spread: 70,
+          particleCount: 60,
+          spread: 60,
           origin: { y: 0.7 },
           colors: ["#ec4899", "#38bdf8", "#a855f7", "#fbbf24"],
         });
@@ -188,7 +188,6 @@ export default function GamePlayer({
           [...prev, data.entry].sort((a, b) => b.score - a.score).slice(0, 10)
         );
         setNewScore("");
-        // Confetti for score submission
         confetti({
           particleCount: 60,
           spread: 60,
@@ -207,56 +206,73 @@ export default function GamePlayer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-xl animate-in fade-in duration-200 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 md:p-6 bg-black/90 backdrop-blur-xl animate-in fade-in duration-200 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-5xl my-auto bg-slate-900 border border-white/10 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col"
+        className="relative w-full h-full sm:h-auto sm:max-w-5xl my-auto bg-slate-900 border-0 sm:border border-white/10 rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[100dvh] sm:max-h-[95vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header Bar inside Modal */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 bg-slate-950/80 border-b border-white/10">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="p-2 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
-              <Gamepad2 className="w-5 h-5" />
+        <div className="flex items-center justify-between px-3 sm:px-6 py-2 sm:py-3.5 bg-slate-950 border-b border-white/10 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <span className="p-1.5 sm:p-2 rounded-xl bg-teal-500/20 text-teal-400 border border-teal-500/30 shrink-0">
+              <Gamepad2 className="w-4 h-4 sm:w-5 sm:h-5" />
             </span>
             <div className="min-w-0">
-              <h2 className="text-base sm:text-lg font-bold text-white truncate">
+              <h2 className="text-sm sm:text-lg font-black text-white truncate">
                 {game.title}
               </h2>
-              <div className="flex items-center gap-2 text-xs text-slate-400">
-                <span className="text-cyan-400 font-medium">{game.category}</span>
+              <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-slate-400">
+                <span className="text-teal-400 font-bold">{game.category}</span>
                 <span>•</span>
-                <span className="flex items-center gap-1 text-amber-400 font-semibold">
+                <span className="flex items-center gap-1 text-amber-400 font-bold">
                   <Star className="w-3 h-3 fill-amber-400" />
                   {game.rating}
                 </span>
-                <span>•</span>
-                <span>{playsCount.toLocaleString()} plays</span>
+                <span className="hidden xs:inline">•</span>
+                <span className="hidden xs:inline">{playsCount.toLocaleString()} plays</span>
               </div>
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="p-2 sm:p-2.5 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-white/5 transition-all duration-200"
-            title="Close Game (Esc)"
-            aria-label="Close Game"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1 sm:gap-2">
+            {/* Quick Fullscreen button on header */}
+            <button
+              onClick={toggleFullscreen}
+              className="p-1.5 sm:p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white transition-colors"
+              title="Fullscreen"
+              aria-label="Toggle Fullscreen"
+            >
+              {isFullscreen ? (
+                <Minimize className="w-4 h-4 sm:w-5 sm:h-5" />
+              ) : (
+                <Maximize className="w-4 h-4 sm:w-5 sm:h-5" />
+              )}
+            </button>
+
+            {/* Close Button */}
+            <button
+              onClick={onClose}
+              className="p-1.5 sm:p-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-white/5 transition-colors"
+              title="Close Game (Esc)"
+              aria-label="Close Game"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
-        {/* Responsive Game IFrame Viewport */}
+        {/* Responsive Game IFrame Viewport (Fills mobile viewport smoothly) */}
         <div
           ref={containerRef}
-          className="relative w-full bg-black aspect-[4/3] sm:aspect-[16/9] max-h-[66vh] overflow-hidden flex items-center justify-center group"
+          className="relative w-full bg-black flex-1 min-h-[50vh] sm:min-h-0 sm:aspect-[16/9] sm:max-h-[64vh] overflow-hidden flex items-center justify-center group"
         >
           {isLoading && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-950 text-slate-300 gap-3">
-              <div className="w-10 h-10 border-4 border-cyan-400/20 border-t-cyan-400 rounded-full animate-spin" />
+              <div className="w-8 h-8 sm:w-10 sm:h-10 border-4 border-teal-400/20 border-t-teal-400 rounded-full animate-spin" />
               <p className="text-xs sm:text-sm font-medium tracking-wide">
-                Loading <span className="text-cyan-400 font-bold">{game.title}</span>...
+                Loading <span className="text-teal-400 font-bold">{game.title}</span>...
               </p>
             </div>
           )}
@@ -272,237 +288,214 @@ export default function GamePlayer({
           />
         </div>
 
-        {/* Control Bar Below the Player */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 bg-slate-950/90 border-t border-white/10">
-          <div className="flex items-center gap-2">
-            {/* Like / Favorite Button */}
+        {/* Compact Mobile-Friendly Control Bar */}
+        <div className="flex items-center justify-between gap-2 px-3 sm:px-6 py-2 sm:py-3 bg-slate-950 border-t border-white/10 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* Like Button */}
             <button
               onClick={handleLike}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 active:scale-95 ${
                 isFavorite
-                  ? "bg-rose-500 text-white shadow-lg shadow-rose-500/25"
-                  : "bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-white/5"
+                  ? "bg-rose-500 text-white shadow-md shadow-rose-500/25"
+                  : "bg-slate-800 text-slate-300 hover:text-white border border-white/5"
               }`}
             >
               <Heart
-                className={`w-4 h-4 transition-transform duration-200 ${
-                  isFavorite ? "fill-white scale-110" : ""
+                className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
+                  isFavorite ? "fill-white" : ""
                 }`}
               />
               <span>{isFavorite ? "Liked" : "Like"}</span>
-              <span className="text-[11px] opacity-75">({likeCount})</span>
+              <span className="text-[10px] sm:text-[11px] opacity-75">
+                ({likeCount})
+              </span>
             </button>
 
             {/* Share Button */}
             <button
               onClick={handleShare}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-white/5 transition-all duration-200"
+              className="flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:text-white border border-white/5 transition-colors active:scale-95"
             >
               {copied ? (
-                <>
-                  <Check className="w-4 h-4 text-emerald-400" />
-                  <span className="text-emerald-400">Link Copied!</span>
-                </>
+                <Check className="w-3.5 h-3.5 text-teal-400" />
               ) : (
-                <>
-                  <Share2 className="w-4 h-4" />
-                  <span>Share</span>
-                </>
+                <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               )}
+              <span className="hidden xs:inline">{copied ? "Copied!" : "Share"}</span>
             </button>
 
-            {/* Reload Game Button */}
+            {/* Reload Button */}
             <button
               onClick={handleReload}
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-white/5 transition-all duration-200"
+              className="p-1.5 sm:p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition-colors"
               title="Restart Game"
+              aria-label="Restart Game"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
-            {/* Fullscreen Button */}
+          {/* Tab Switcher (About / Leaderboard) */}
+          <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-white/5">
             <button
-              onClick={toggleFullscreen}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-md shadow-cyan-500/20 transition-all duration-200"
+              onClick={() => setActiveTab("about")}
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+                activeTab === "about"
+                  ? "bg-teal-500 text-white shadow-sm"
+                  : "text-slate-400 hover:text-white"
+              }`}
             >
-              {isFullscreen ? (
-                <>
-                  <Minimize className="w-4 h-4" />
-                  <span>Exit Fullscreen</span>
-                </>
-              ) : (
-                <>
-                  <Maximize className="w-4 h-4" />
-                  <span>Full Screen</span>
-                </>
-              )}
+              About
             </button>
-
-            {/* Close Button */}
             <button
-              onClick={onClose}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+              onClick={() => setActiveTab("leaderboard")}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+                activeTab === "leaderboard"
+                  ? "bg-teal-500 text-white shadow-sm"
+                  : "text-slate-400 hover:text-white"
+              }`}
             >
-              Close Game
+              <Trophy className="w-3 h-3" />
+              <span>Rankings</span>
             </button>
           </div>
         </div>
 
-        {/* Tabs: About Game vs. Leaderboard */}
-        <div className="flex items-center gap-3 px-4 sm:px-6 pt-3 bg-slate-900 border-t border-white/5">
-          <button
-            onClick={() => setActiveTab("about")}
-            className={`flex items-center gap-2 pb-2.5 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
-              activeTab === "about"
-                ? "text-cyan-400 border-cyan-400"
-                : "text-slate-400 border-transparent hover:text-white"
-            }`}
-          >
-            <Info className="w-4 h-4" />
-            About & Controls
-          </button>
-          <button
-            onClick={() => setActiveTab("leaderboard")}
-            className={`flex items-center gap-2 pb-2.5 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
-              activeTab === "leaderboard"
-                ? "text-amber-400 border-amber-400"
-                : "text-slate-400 border-transparent hover:text-white"
-            }`}
-          >
-            <Trophy className="w-4 h-4" />
-            Arena Leaderboard
-            {leaderboard.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-400/20 text-amber-300 font-bold">
-                {leaderboard.length}
-              </span>
-            )}
-          </button>
-        </div>
-
-        {/* Tab Content */}
-        <div className="p-4 sm:p-6 bg-slate-900 text-slate-300 space-y-4 max-h-[30vh] overflow-y-auto">
+        {/* Scrollable Information / Leaderboard Section */}
+        <div className="p-3 sm:p-6 bg-slate-900/95 overflow-y-auto max-h-[35vh] border-t border-white/5">
           {activeTab === "about" ? (
-            <>
-              <div>
-                <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Info className="w-4 h-4 text-cyan-400" />
-                  About {game.title}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="md:col-span-2 space-y-2 sm:space-y-3">
+                <h4 className="text-xs sm:text-sm font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                  <Info className="w-4 h-4 text-teal-400" />
+                  How to Play
                 </h4>
-                <p className="mt-1 text-xs sm:text-sm text-slate-400 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-950/60 p-3 rounded-xl border border-white/5">
+                  {game.instructions ||
+                    "Use Arrow keys, WASD, or your touchscreen to interact and play."}
+                </p>
+
+                <h4 className="text-xs sm:text-sm font-bold text-slate-300 uppercase tracking-wider pt-1">
+                  Description
+                </h4>
+                <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
                   {game.description}
                 </p>
               </div>
 
-              {game.instructions && (
-                <div className="p-3.5 rounded-xl bg-slate-950/70 border border-white/5">
-                  <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider block mb-1">
-                    How to Play / Controls
-                  </span>
-                  <p className="text-xs sm:text-sm text-slate-300 font-mono">
-                    {game.instructions}
-                  </p>
+              {/* Related Games */}
+              <div>
+                <h4 className="text-xs sm:text-sm font-bold text-slate-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-amber-400" />
+                  More Games Like This
+                </h4>
+                <div className="grid grid-cols-2 gap-2">
+                  {relatedGames.slice(0, 4).map((rel) => (
+                    <button
+                      key={rel.id}
+                      onClick={() => onSelectRelatedGame(rel)}
+                      className="group flex flex-col text-left p-1.5 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-white/5 transition-all"
+                    >
+                      <div className="aspect-[16/10] w-full rounded-lg overflow-hidden mb-1.5 bg-slate-800">
+                        <img
+                          src={rel.thumbnail}
+                          alt={rel.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                        />
+                      </div>
+                      <span className="text-[11px] font-bold text-white truncate">
+                        {rel.title}
+                      </span>
+                    </button>
+                  ))}
                 </div>
-              )}
-            </>
+              </div>
+            </div>
           ) : (
             /* Leaderboard Tab */
             <div className="space-y-4">
-              {/* Submit Score Form */}
-              <form
-                onSubmit={handleSubmitScore}
-                className="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-slate-950/80 border border-white/5"
-              >
-                <span className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1">
-                  <Trophy className="w-3.5 h-3.5" /> Submit Score:
-                </span>
-                <input
-                  type="text"
-                  placeholder="Player Name"
-                  value={playerName}
-                  onChange={(e) => setPlayerName(e.target.value)}
-                  className="px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
-                />
-                <input
-                  type="number"
-                  placeholder="Score"
-                  value={newScore}
-                  onChange={(e) => setNewScore(e.target.value)}
-                  required
-                  className="w-24 px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
-                />
-                <button
-                  type="submit"
-                  disabled={isSubmittingScore}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors shadow-md disabled:opacity-50"
-                >
-                  <Send className="w-3 h-3" />
-                  {isSubmittingScore ? "Saving..." : "Submit"}
-                </button>
-              </form>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-950/70 p-3 rounded-2xl border border-white/5">
+                <div>
+                  <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                    <Trophy className="w-4 h-4 text-amber-400" />
+                    Top Arena Champions
+                  </h4>
+                  <p className="text-xs text-slate-400">
+                    Highest scores recorded for {game.title}
+                  </p>
+                </div>
+
+                {/* Score Submission Form */}
+                <form onSubmit={handleSubmitScore} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="Your Name"
+                    value={playerName}
+                    onChange={(e) => setPlayerName(e.target.value)}
+                    className="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-teal-400 w-28 sm:w-32"
+                  />
+                  <input
+                    type="number"
+                    placeholder="Score"
+                    value={newScore}
+                    onChange={(e) => setNewScore(e.target.value)}
+                    className="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-teal-400 w-20 sm:w-24"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isSubmittingScore || !newScore}
+                    className="p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-teal-500 hover:bg-teal-600 text-white font-bold text-xs flex items-center gap-1 transition-colors disabled:opacity-50"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Submit</span>
+                  </button>
+                </form>
+              </div>
 
               {/* Leaderboard Table */}
-              {leaderboard.length > 0 ? (
-                <div className="rounded-xl overflow-hidden border border-white/5 bg-slate-950/60">
-                  <div className="grid grid-cols-12 px-3 py-2 text-[11px] font-bold text-slate-400 border-b border-white/5 uppercase">
-                    <span className="col-span-2">Rank</span>
-                    <span className="col-span-6">Player</span>
-                    <span className="col-span-4 text-right">Score</span>
-                  </div>
-                  <div className="divide-y divide-white/5">
-                    {leaderboard.map((item, idx) => (
-                      <div
-                        key={item.id || idx}
-                        className="grid grid-cols-12 px-3 py-2 text-xs items-center hover:bg-white/5 transition-colors"
-                      >
-                        <span className="col-span-2 font-bold flex items-center gap-1">
-                          {idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`}
-                        </span>
-                        <span className="col-span-6 font-medium text-white truncate">
-                          {item.playerName}
-                        </span>
-                        <span className="col-span-4 text-right font-mono font-bold text-amber-400">
-                          {item.score.toLocaleString()}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <p className="text-xs text-slate-400 text-center py-4">
-                  No scores recorded yet. Be the first to set a high score in Game Arena!
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Related Games Row */}
-          {relatedGames.length > 0 && (
-            <div className="pt-2 border-t border-white/5">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-                More Games in Game Arena
-              </h4>
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
-                {relatedGames.slice(0, 6).map((rel) => (
-                  <button
-                    key={rel.id}
-                    onClick={() => onSelectRelatedGame(rel)}
-                    className="group relative rounded-xl overflow-hidden aspect-video bg-slate-950 border border-white/5 hover:border-cyan-400/50 hover:scale-105 transition-all duration-200 text-left"
-                  >
-                    <img
-                      src={rel.thumbnail}
-                      alt={rel.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-1.5 flex items-end">
-                      <span className="text-[10px] font-semibold text-white truncate w-full group-hover:text-cyan-400">
-                        {rel.title}
-                      </span>
-                    </div>
-                  </button>
-                ))}
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs text-slate-300">
+                  <thead className="bg-slate-950 text-slate-400 uppercase text-[10px] font-bold">
+                    <tr>
+                      <th className="px-3 py-2 rounded-l-lg">Rank</th>
+                      <th className="px-3 py-2">Player</th>
+                      <th className="px-3 py-2">Score</th>
+                      <th className="px-3 py-2 rounded-r-lg">Date</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5">
+                    {leaderboard.length > 0 ? (
+                      leaderboard.map((item, idx) => (
+                        <tr key={item.id || idx} className="hover:bg-slate-800/40">
+                          <td className="px-3 py-2 font-black">
+                            {idx === 0
+                              ? "🥇 1st"
+                              : idx === 1
+                              ? "🥈 2nd"
+                              : idx === 2
+                              ? "🥉 3rd"
+                              : `#${idx + 1}`}
+                          </td>
+                          <td className="px-3 py-2 font-bold text-white">
+                            {item.playerName}
+                          </td>
+                          <td className="px-3 py-2 font-mono font-bold text-teal-400">
+                            {item.score.toLocaleString()}
+                          </td>
+                          <td className="px-3 py-2 text-slate-500 text-[11px]">
+                            {item.date || "Today"}
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} className="text-center py-6 text-slate-500">
+                          No scores yet! Be the first to submit your score above!
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}

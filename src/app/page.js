@@ -117,7 +117,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#090d16] text-slate-100">
+    <div className="min-h-screen flex flex-col">
       {/* Header */}
       <Header
         searchQuery={searchQuery}
