@@ -1,6 +1,23 @@
 {
   "games": [
     {
+      "id": "hole-io",
+      "title": "Hole.io",
+      "category": "Action",
+      "thumbnail": "/thumbnails/hole-io.png",
+      "embedUrl": "https://games.ofree.io/hole-arena/game.html",
+      "isFeatured": true,
+      "span": "2x1",
+      "badge": "IO GAME",
+      "rating": 4.8,
+      "playsCount": 5420000,
+      "likesCount": 154300,
+      "description": "The official 3D city-swallowing multiplayer black hole sensation by Voodoo! Slither through the metropolis, swallow traffic cones, cars, trees, and whole skyscrapers to grow into a cosmic black hole and dominate the arena.",
+      "instructions": "Move your mouse or drag your finger on touchscreens to navigate the black hole. Swallow everything smaller than you to grow bigger and consume rival holes.",
+      "color": "from-purple-700 to-indigo-800",
+      "orientation": "landscape"
+    },
+    {
       "id": "going-up-rooftop",
       "title": "Going Up Rooftop",
       "category": "Action",
@@ -22,12 +39,12 @@
       "title": "Scary Teacher 3D",
       "category": "Action",
       "thumbnail": "/thumbnails/scary-teacher-3d.png",
-      "embedUrl": "https://cdn.kiz10.com/upload/games/htmlgames/scary-teacher-3d/index.html",
+      "embedUrl": "https://html5.gamedistribution.com/rvvASMiM/c75029d181cb49eaa606d0d72d5fc4a5/index.html",
       "isFeatured": true,
       "span": "2x2",
       "badge": "TRENDING",
       "rating": 4.9,
-      "playsCount": 9820000,
+      "playsCount": 9820002,
       "likesCount": 120000,
       "description": "The authentic Scary Teacher 3D by ZnK Games! Sneak into Miss T's house, explore spooky rooms, set up hilarious pranks, and escape before she catches you.",
       "instructions": "WASD or Arrow keys to walk. Mouse to look around. Press E to interact and pull off pranks.",
@@ -616,6 +633,13 @@
       "playerName": "GhostChameleon",
       "score": 5890,
       "date": "2026-10-05"
+    },
+    {
+      "id": "15",
+      "gameId": "hole-io",
+      "playerName": "VoidDevourer",
+      "score": 8940,
+      "date": "2026-10-06"
     }
   ]
 }

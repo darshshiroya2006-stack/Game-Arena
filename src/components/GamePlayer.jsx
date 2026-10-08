@@ -54,6 +54,7 @@ export default function GamePlayer({
       "going-up-rooftop",
       "scary-teacher-3d",
       "hide-and-paint",
+      "hole-io",
     ].includes(game?.id);
 
   const [isDeviceLandscape, setIsDeviceLandscape] = useState(false);
