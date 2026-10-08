@@ -1,6 +1,91 @@
 {
   "games": [
     {
+      "id": "going-up-rooftop",
+      "title": "Going Up Rooftop",
+      "category": "Action",
+      "thumbnail": "/thumbnails/going-up-rooftop.jpg",
+      "embedUrl": "https://g.igroutka.ru/games/1680/c7NYw8ASBUxQGL6K/f2216efa-95d5-4260-be3f-597a66479aff/index.html",
+      "isFeatured": true,
+      "span": "2x1",
+      "badge": "PARKOUR",
+      "rating": 4.9,
+      "playsCount": 4250000,
+      "likesCount": 75900,
+      "description": "The official Going Up Rooftop parkour 3D adventure by GeniGames! Dash across perilous rooftops, leap over dizzying gaps, balance on pipes, and pull off incredible wall climbs in the sky.",
+      "instructions": "WASD or Arrow keys to move and run. Move your mouse to look around and control camera angle. Spacebar to jump and climb.",
+      "color": "from-sky-500 to-amber-500",
+      "orientation": "landscape"
+    },
+    {
+      "id": "scary-teacher-3d",
+      "title": "Scary Teacher 3D",
+      "category": "Action",
+      "thumbnail": "/thumbnails/scary-teacher-3d.png",
+      "embedUrl": "https://cdn.kiz10.com/upload/games/htmlgames/scary-teacher-3d/index.html",
+      "isFeatured": true,
+      "span": "2x2",
+      "badge": "TRENDING",
+      "rating": 4.9,
+      "playsCount": 9820000,
+      "likesCount": 120000,
+      "description": "The authentic Scary Teacher 3D by ZnK Games! Sneak into Miss T's house, explore spooky rooms, set up hilarious pranks, and escape before she catches you.",
+      "instructions": "WASD or Arrow keys to walk. Mouse to look around. Press E to interact and pull off pranks.",
+      "color": "from-purple-600 to-pink-600",
+      "orientation": "landscape"
+    },
+    {
+      "id": "brain-test-2",
+      "title": "Brain Test 2: Tricky Stories",
+      "category": "Puzzle",
+      "thumbnail": "/thumbnails/brain-test-2-tricky-stories.png",
+      "embedUrl": "https://htmlxm.github.io/h2/brain-test-2-tricky-stories",
+      "isFeatured": true,
+      "span": "2x1",
+      "badge": "BRAIN",
+      "rating": 4.8,
+      "playsCount": 6540000,
+      "likesCount": 54800,
+      "description": "The original Brain Test 2: Tricky Stories by Unico Studio! Exercise your brain with hundreds of funny story-based riddles, unexpected clues, and mind-bending interactive puzzles.",
+      "instructions": "Use your mouse cursor or finger to select, drag, shake, and interact with objects on screen.",
+      "color": "from-amber-400 to-orange-500",
+      "orientation": "portrait"
+    },
+    {
+      "id": "master-chess",
+      "title": "Master Chess",
+      "category": "2 Player",
+      "thumbnail": "/thumbnails/master-chess.png",
+      "embedUrl": "https://77pen.github.io/p7/master-chess/",
+      "isFeatured": false,
+      "span": "1x1",
+      "badge": "2 PLAYER",
+      "rating": 4.9,
+      "playsCount": 7890000,
+      "likesCount": 165000,
+      "description": "The authentic Master Chess by Codethislab! Play classic chess against smart AI engines across different difficulties or challenge a friend in 2-player local mode.",
+      "instructions": "Click or tap chess pieces to view possible moves, then click target square to make your move.",
+      "color": "from-amber-700 to-yellow-800",
+      "orientation": "portrait"
+    },
+    {
+      "id": "hide-and-paint",
+      "title": "Hide and Paint",
+      "category": "Arcade",
+      "thumbnail": "/thumbnails/hide-and-paint.jpg",
+      "embedUrl": "https://games.randomgame.live/games/hide-and-paint/8369f7dd-0db9-435d-83c2-189179db5077/index.html",
+      "isFeatured": false,
+      "span": "1x1",
+      "badge": "MULTIPLAYER",
+      "rating": 4.8,
+      "playsCount": 3820000,
+      "likesCount": 20600,
+      "description": "The hit 3D multiplayer chameleon hide-and-seek game Hide and Paint by OnRush Studio! Disguise yourself by matching wall patterns and blend into the environment to outwit seekers.",
+      "instructions": "WASD or Arrow keys to move. Mouse to adjust camera view. Press F to paint and blend into surfaces. On mobile, use touch controls.",
+      "color": "from-teal-500 to-cyan-600",
+      "orientation": "landscape"
+    },
+    {
       "id": "subway-surfers",
       "title": "Subway Surfers",
       "category": "Action",
@@ -496,6 +581,41 @@
       "playerName": "ComboKing",
       "score": 18450,
       "date": "2026-09-21"
+    },
+    {
+      "id": "10",
+      "gameId": "going-up-rooftop",
+      "playerName": "ApexClimber",
+      "score": 4520,
+      "date": "2026-10-01"
+    },
+    {
+      "id": "11",
+      "gameId": "scary-teacher-3d",
+      "playerName": "Prankster99",
+      "score": 14200,
+      "date": "2026-10-02"
+    },
+    {
+      "id": "12",
+      "gameId": "brain-test-2",
+      "playerName": "MegaBrain",
+      "score": 260,
+      "date": "2026-10-03"
+    },
+    {
+      "id": "13",
+      "gameId": "master-chess",
+      "playerName": "GrandmasterV",
+      "score": 2180,
+      "date": "2026-10-04"
+    },
+    {
+      "id": "14",
+      "gameId": "hide-and-paint",
+      "playerName": "GhostChameleon",
+      "score": 5890,
+      "date": "2026-10-05"
     }
   ]
 }

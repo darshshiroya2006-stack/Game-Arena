@@ -51,6 +51,9 @@ export default function GamePlayer({
       "slither-io",
       "geometry-dash",
       "stickman-hook",
+      "going-up-rooftop",
+      "scary-teacher-3d",
+      "hide-and-paint",
     ].includes(game?.id);
 
   const [isDeviceLandscape, setIsDeviceLandscape] = useState(false);
